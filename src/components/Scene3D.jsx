@@ -215,6 +215,8 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, on
   });
 
   const handleClick = (e) => {
+    // Always stop raycast from passing through the solid desk to the PC Case underneath!
+    e.stopPropagation();
     if (e.delta > 8) return;
     const obj = e.object;
     const name = obj?.name || '';
@@ -230,17 +232,16 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, on
     }
 
     if (name.includes('Lamp')) {
-      e.stopPropagation();
       onToggleNight();
     } else if (name.includes('Chair')) {
-      e.stopPropagation();
       chairSpinOffsetRef.current += Math.PI / 4; // Swivel chair 45° on click!
     } else if (hasPhoto2) {
-      e.stopPropagation();
       onFocusPhoto?.('photo2');
     } else if (hasPhoto1) {
-      e.stopPropagation();
       onFocusPhoto?.('photo1');
+    } else {
+      // Clicking the desk surface itself while zoomed in exits back to 360° Free View
+      onFocusPhoto?.(null);
     }
   };
 
@@ -434,6 +435,13 @@ function FramedPaintingModel({ config, onFocusPainting, onLoaded }) {
         child.receiveShadow = true;
         if (child.material?.name === 'Image' && child.material.map) {
           child.material = child.material.clone();
+          // Strip old stretched normal/roughness maps from original GLB texture so grazing angles stay crisp!
+          child.material.normalMap = null;
+          child.material.roughnessMap = null;
+          child.material.metalnessMap = null;
+          child.material.bumpMap = null;
+          child.material.roughness = 0.68;
+          child.material.metalness = 0.0;
           child.material.emissive = new THREE.Color('#ffffff');
           child.material.emissiveMap = child.material.map;
           child.material.emissiveIntensity = 0.22;
@@ -463,6 +471,11 @@ function FramedPaintingModel({ config, onFocusPainting, onLoaded }) {
       }}
     >
       <primitive object={scene} />
+      {/* Solid dark wooden backing board so the back of the painting is never hollow/see-through */}
+      <mesh position={[0.002, 0, 0]} rotation={[0, Math.PI / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.56, 0.3, 0.008]} />
+        <meshStandardMaterial color="#1c1613" roughness={0.85} metalness={0.05} />
+      </mesh>
       {/* Invisible full-face hitbox so clicking anywhere on the painting always zooms smoothly */}
       <mesh position={[0.02, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[0.62, 0.36]} />
@@ -1519,6 +1532,10 @@ export default function Scene3D({ onSwitchTo2D }) {
   const last3dFocusRef = useRef(0);
   const trigger3dFocus = (targetId) => {
     last3dFocusRef.current = Date.now();
+    if (!targetId) {
+      setFocusTarget(null);
+      return;
+    }
     setFocusTarget((cur) => (cur === targetId ? null : targetId));
   };
 
