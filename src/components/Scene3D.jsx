@@ -1572,6 +1572,118 @@ function HudClock() {
   return <div className="hud-badge">{clock}</div>;
 }
 
+// Monochrome vintage pixel-style SVG weather icon (0 colorful emojis)
+function WeatherGlyph({ code }) {
+  // WMO weather codes: 0-1 Clear, 2-3 Cloudy, 45-48 Fog, 51-67/80-82 Rain, 95-99 Storm
+  if (code >= 95) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 9h8a2.5 2.5 0 0 0 0-5h-.5A3.5 3.5 0 0 0 4.5 5 2 2 0 0 0 4 9Z" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M8.5 9.5 6.5 13h2l-1 2.5 3.5-4h-2l1-2Z" fill="currentColor" />
+      </svg>
+    );
+  }
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 9h8a2.5 2.5 0 0 0 0-5h-.5A3.5 3.5 0 0 0 4.5 5 2 2 0 0 0 4 9Z" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M5.5 11.5v2.5M8.5 11.5v2.5M11.5 11.5v2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+      </svg>
+    );
+  }
+  if (code >= 2) {
+    return (
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 11.5h8.2a2.5 2.5 0 0 0 0-5h-.6A3.6 3.6 0 0 0 4.5 7.2 2.2 2.2 0 0 0 4 11.5Z" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+// Isolated IP-based live weather badge (never re-renders WebGL Canvas!)
+function HudWeather() {
+  const [weather, setWeather] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadWeather() {
+      try {
+        let city = '';
+        let lat = null;
+        let lon = null;
+
+        // Primary IP geolocation
+        try {
+          const r1 = await fetch('https://ipwho.is/');
+          const d1 = await r1.json();
+          if (d1?.success && typeof d1.latitude === 'number') {
+            city = d1.city || d1.region || d1.country || '';
+            lat = d1.latitude;
+            lon = d1.longitude;
+          }
+        } catch {
+          // fallback below
+        }
+
+        // Fallback IP geolocation
+        if (lat === null || lon === null) {
+          const r2 = await fetch('https://get.geojs.io/v1/ip/geo.json');
+          const d2 = await r2.json();
+          if (d2?.latitude && d2?.longitude) {
+            city = d2.city || d2.region || d2.country || '';
+            lat = Number(d2.latitude);
+            lon = Number(d2.longitude);
+          }
+        }
+
+        if (lat === null || lon === null || cancelled) return;
+
+        const wRes = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`
+        );
+        const wData = await wRes.json();
+        const temp = wData?.current?.temperature_2m;
+        const code = wData?.current?.weather_code ?? 0;
+
+        if (!cancelled && typeof temp === 'number') {
+          setWeather({
+            city: city.toUpperCase(),
+            temp: Math.round(temp),
+            code,
+          });
+        }
+      } catch {
+        // Fail silently if offline or blocked
+      }
+    }
+    loadWeather();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!weather) return null;
+
+  return (
+    <div
+      className="hud-badge"
+      title={`Thời tiết hiện tại theo IP tại ${weather.city}`}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+    >
+      <WeatherGlyph code={weather.code} />
+      <span>
+        {weather.temp}°C{weather.city ? ` · ${weather.city}` : ''}
+      </span>
+    </div>
+  );
+}
+
 export default function Scene3D({ onSwitchTo2D }) {
   const rootRef = useRef();
   const [focusTarget, setFocusTarget] = useState(null); // null | 'crt' | 'laptop'
@@ -1710,6 +1822,7 @@ export default function Scene3D({ onSwitchTo2D }) {
         <div className="hud-badge sub">SOFTWARE ENGINEERING</div>
         <div className="hud-controls">
           <HudClock />
+          <HudWeather />
           <button
             type="button"
             className={`hud-btn ${isNight ? 'active' : ''}`}
@@ -1722,9 +1835,21 @@ export default function Scene3D({ onSwitchTo2D }) {
             type="button"
             className={`hud-btn ${bgmOn ? 'active' : ''}`}
             onClick={toggleBgm}
-            title="Bật / Tắt nhạc nền du dương không lời (Lo-Fi Piano)"
+            aria-label={bgmOn ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+            title={bgmOn ? 'Nhạc nền đang phát (bấm để tắt)' : 'Bấm để bật nhạc nền du dương'}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '4px 8px' }}
           >
-            {bgmOn ? 'BGM: ON' : 'BGM: OFF'}
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 6h3l4-3v10l-4-3H2V6Z" fill="currentColor" />
+              {bgmOn ? (
+                <>
+                  <path d="M11 5.5c1.1.9 1.1 4.1 0 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+                  <path d="M13 3.5c2 1.8 2 7.2 0 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+                </>
+              ) : (
+                <path d="M11.5 5.5 15 10.5M15 5.5l-3.5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+              )}
+            </svg>
           </button>
           <button
             type="button"
