@@ -49,6 +49,17 @@
   background: #000;
   border-bottom: 1px solid #27272a;
   flex-shrink: 0;
+  transition: height 0.22s cubic-bezier(0.2, 0.85, 0.2, 1), flex-grow 0.22s ease;
+}
+
+.laptop-screen-frame.is-expanded .ytm-player-box {
+  flex: 1;
+  height: auto;
+}
+
+.laptop-screen-frame.is-expanded .ytm-add-bar,
+.laptop-screen-frame.is-expanded .ytm-playlist {
+  display: none;
 }
 
 .ytm-player-box iframe {
@@ -96,7 +107,8 @@
   min-height: auto;
 }
 
-.ytm-btn:hover {
+.ytm-btn:hover,
+.ytm-btn.active {
   background: #ef4444;
   border-color: #ef4444;
   color: #fff;

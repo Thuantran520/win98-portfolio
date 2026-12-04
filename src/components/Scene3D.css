@@ -9,6 +9,59 @@
   transition: background-color 0.5s ease;
 }
 
+.scene3d-root canvas {
+  filter: contrast(0.95) saturate(0.91);
+}
+
+/* Vintage analog film grain ("cát mờ") overlay — lightweight SVG noise tile, 0 JS overhead */
+.vintage-film-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.68'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  opacity: 0.24;
+  transition: opacity 0.35s ease;
+}
+
+.vintage-film-overlay.is-day {
+  opacity: 0.17;
+}
+
+.vintage-film-overlay.is-focused {
+  opacity: 0.05;
+}
+
+/* Soft warm analog vignette framing the diorama */
+.vintage-vignette-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 224, 185, 0.02) 48%,
+    rgba(20, 11, 10, 0.36) 84%,
+    rgba(12, 6, 6, 0.6) 100%
+  );
+  transition: opacity 0.35s ease;
+}
+
+.vintage-vignette-overlay.is-day {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 248, 238, 0.04) 52%,
+    rgba(92, 76, 62, 0.16) 88%,
+    rgba(58, 46, 36, 0.3) 100%
+  );
+}
+
+.vintage-vignette-overlay.is-focused {
+  opacity: 0.18;
+}
+
 /* --- CRT Screen Container mounted in 3D --- */
 .crt-screen-frame {
   width: 1024px;

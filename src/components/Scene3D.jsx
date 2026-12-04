@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Html, OrbitControls, useGLTF, useProgress } from '@react-three/drei';
+import { ContactShadows, Environment, Html, Lightformer, OrbitControls, useGLTF, useProgress } from '@react-three/drei';
 import Desktop from './Desktop';
 import LaptopMusicPlayer from './LaptopMusicPlayer';
 import './Scene3D.css';
@@ -1037,7 +1037,8 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
     colors.curBg.copy(colors.dayBg).lerp(colors.nightBg, t);
     if (state.scene.background?.isColor) state.scene.background.copy(colors.curBg);
 
-    state.gl.toneMappingExposure = THREE.MathUtils.lerp(config.exposure * 0.96, config.exposure, t);
+    state.gl.toneMappingExposure = THREE.MathUtils.lerp(config.exposure * 0.94, config.exposure * 0.96, t);
+    state.scene.environmentIntensity = THREE.MathUtils.lerp(0.3, 0.05, t);
 
     if (ambientRef.current) {
       ambientRef.current.intensity = THREE.MathUtils.lerp(0.4, 0.06, t);
@@ -1090,13 +1091,13 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
       <ambientLight ref={ambientRef} intensity={isNight ? 0.06 : 0.4} color={isNight ? '#4a2c24' : '#fffaf4'} />
       <hemisphereLight ref={hemiRef} intensity={isNight ? 0.05 : 0.46} color="#fff7ed" groundColor="#4a2c24" />
 
-      {/* Studio Day key light (fades to 0 at Night so lamp + screens drive all lighting) */}
+      {/* Studio Day key light (always castShadow=true so toggling Day/Night NEVER triggers WebGL shader recompile!) */}
       <directionalLight
         ref={keyRef}
         position={[2.2, 3.8, 2.5]}
         intensity={isNight ? 0 : config.keyLight}
         color="#fff5e6"
-        castShadow={!isNight}
+        castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-camera-near={0.5}
@@ -1311,6 +1312,16 @@ export default function Scene3D({ onSwitchTo2D }) {
     >
       <LoadingOverlay loadedModels={loadedModels} />
 
+      {/* Subtle vintage analog film grain ("cát mờ") + soft warm vignette */}
+      <div
+        className={`vintage-film-overlay ${focusTarget ? 'is-focused' : ''} ${isNight ? 'is-night' : 'is-day'}`}
+        aria-hidden="true"
+      />
+      <div
+        className={`vintage-vignette-overlay ${focusTarget ? 'is-focused' : ''} ${isNight ? 'is-night' : 'is-day'}`}
+        aria-hidden="true"
+      />
+
       {/* Radiating light pulse wave when toggling Day/Night */}
       {lampWave && (
         <div
@@ -1390,10 +1401,12 @@ export default function Scene3D({ onSwitchTo2D }) {
       >
         <AnimatedSceneLighting isNight={isNight} powerOn={powerOn} config={config} />
 
-        {/* Isolated Suspense for Environment so toggling Day/Night NEVER unmounts models or OS! */}
-        <Suspense fallback={null}>
-          <Environment preset="studio" environmentIntensity={isNight ? 0.04 : 0.28} />
-        </Suspense>
+        {/* 100% local procedural Environment (0 external CDN fetch = zero lag on slow networks!) */}
+        <Environment resolution={128} frames={1}>
+          <Lightformer form="rect" intensity={1.8} color="#fff5e6" position={[0, 4, 2]} rotation={[Math.PI / 3, 0, 0]} scale={[8, 4, 1]} />
+          <Lightformer form="rect" intensity={0.9} color="#ffd7aa" position={[4, 2, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[6, 4, 1]} />
+          <Lightformer form="rect" intensity={0.7} color="#dbeafe" position={[-4, 2, -2]} rotation={[0, Math.PI / 2, 0]} scale={[6, 4, 1]} />
+        </Environment>
 
         <Suspense fallback={null}>
           <DeskModel
@@ -1438,13 +1451,13 @@ export default function Scene3D({ onSwitchTo2D }) {
           <PlantModel config={config} onLoaded={markModelLoaded} />
         </Suspense>
 
-        {/* Bake soft floor contact shadow ONLY after all 6 GLB models have mounted (frames={1} = 0 FPS lag!) */}
+        {/* Bake soft floor contact shadow ONLY after all 6 GLB models have mounted (constant props = never re-bakes on Day/Night!) */}
         {loadedModels.size >= MODEL_MANIFEST.length && (
           <ContactShadows
             frames={1}
             resolution={512}
             position={[0.18, 0.002, 0.18]}
-            opacity={isNight ? 0.52 : 0.42}
+            opacity={0.48}
             scale={3.6}
             blur={1.8}
             far={2.2}

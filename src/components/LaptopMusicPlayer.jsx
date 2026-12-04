@@ -68,6 +68,7 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(75);
   const [isMuted, setIsMuted] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [linkInput, setLinkInput] = useState('');
   const [linkError, setLinkError] = useState('');
   const iframeRef = useRef(null);
@@ -133,12 +134,12 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
   };
 
   const embedUrl = isPlaying
-    ? `https://www.youtube.com/embed/${currentTrack.id}?autoplay=1&enablejsapi=1&rel=0`
-    : `https://www.youtube.com/embed/${currentTrack.id}?enablejsapi=1&rel=0`;
+    ? `https://www.youtube.com/embed/${currentTrack.id}?autoplay=1&enablejsapi=1&rel=0&fs=1`
+    : `https://www.youtube.com/embed/${currentTrack.id}?enablejsapi=1&rel=0&fs=1`;
 
   return (
     <div
-      className="laptop-screen-frame"
+      className={`laptop-screen-frame ${isExpanded ? 'is-expanded' : ''}`}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
@@ -148,19 +149,29 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
           <span className="ytm-dot" />
           <span>YouTube Music · Zennetz 90s</span>
         </div>
-        <button
-          type="button"
-          className="ytm-btn"
-          onClick={() =>
-            window.open(
-              `https://music.youtube.com/watch?v=${currentTrack.id}`,
-              '_blank',
-              'noopener,noreferrer'
-            )
-          }
-        >
-          YT Music ↗
-        </button>
+        <div style={{ display: 'flex', gap: '5px' }}>
+          <button
+            type="button"
+            className={`ytm-btn ${isExpanded ? 'active' : ''}`}
+            onClick={() => setIsExpanded((v) => !v)}
+            title={isExpanded ? 'Thu nhỏ video để xem danh sách phát' : 'Phóng to video toàn màn hình Laptop'}
+          >
+            {isExpanded ? '◱ Thu nhỏ' : '⛶ Phóng to'}
+          </button>
+          <button
+            type="button"
+            className="ytm-btn"
+            onClick={() =>
+              window.open(
+                `https://music.youtube.com/watch?v=${currentTrack.id}`,
+                '_blank',
+                'noopener,noreferrer'
+              )
+            }
+          >
+            YT Music ↗
+          </button>
+        </div>
       </div>
 
       {/* Embedded YouTube Player */}
@@ -170,7 +181,7 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
           key={`${currentTrack.id}-${isPlaying ? 'play' : 'idle'}`}
           src={embedUrl}
           title={currentTrack.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
         />
       </div>
