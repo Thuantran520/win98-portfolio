@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 const EMAIL = 'tranphanminhthuan2674@gmail.com';
 const GITHUB_URL = 'https://github.com/Thuantran520';
+const FACEBOOK_URL = 'https://www.facebook.com/';
 const SENT_STORAGE_KEY = 'win98_contact_sent_v1';
 
 export default function ContactApp() {
@@ -134,6 +135,20 @@ export default function ContactApp() {
           style={{ minWidth: 'auto', padding: '2px 8px' }}
         >
           GitHub ↗
+        </button>
+        <button
+          type="button"
+          onClick={() => window.open(FACEBOOK_URL, '_blank', 'noopener,noreferrer')}
+          style={{
+            minWidth: 'auto',
+            padding: '2px 8px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+          }}
+        >
+          <img src="/icons/facebook.png" alt="" width="14" height="14" style={{ imageRendering: 'pixelated' }} />
+          Facebook ↗
         </button>
       </div>
 
@@ -340,6 +355,24 @@ export default function ContactApp() {
                     style={{ minWidth: 'auto', padding: '2px 8px' }}
                   >
                     Mở trang GitHub ↗
+                  </button>
+                </div>
+
+                <div style={{ background: '#f4f4f4', border: '1px solid #bbb', padding: '8px 10px' }}>
+                  <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#000080', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <img src="/icons/facebook.png" alt="" width="14" height="14" style={{ imageRendering: 'pixelated' }} />
+                    FACEBOOK
+                  </div>
+                  <div style={{ fontSize: '11.5px', color: '#333', margin: '3px 0 6px' }}>
+                    Kết nối trực tiếp qua Facebook cá nhân
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.open(FACEBOOK_URL, '_blank', 'noopener,noreferrer')}
+                    style={{ minWidth: 'auto', padding: '2px 8px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                  >
+                    <img src="/icons/facebook.png" alt="" width="13" height="13" style={{ imageRendering: 'pixelated' }} />
+                    Mở Facebook ↗
                   </button>
                 </div>
 

@@ -11,6 +11,13 @@ body, html {
   height: 100vh;
 }
 
+/* Chuyển động mượt đồng bộ cả vị trí (transform) lẫn kích thước khi Phóng to / Thu nhỏ lại (tự tắt lúc kéo chuột) */
+.win98-rnd-smooth {
+  transition: transform 0.22s cubic-bezier(0.2, 0.85, 0.2, 1),
+    width 0.22s cubic-bezier(0.2, 0.85, 0.2, 1),
+    height 0.22s cubic-bezier(0.2, 0.85, 0.2, 1);
+}
+
 /* Phóng to full 100% sát viền màn hình, trừ thanh Taskbar */
 .maximized-window {
   transform: translate(0px, 0px) !important;
@@ -18,7 +25,6 @@ body, html {
   height: calc(100% - 30px) !important;
   top: 0 !important;
   left: 0 !important;
-  transition: width 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.18s ease, left 0.18s ease;
 }
 
 /* Trong màn hình CRT 3D bo góc, đẩy nhẹ icon & 3 nút góc phải vào trong để không bị viền nhựa CRT che */
@@ -55,7 +61,19 @@ body, html {
   height: 100%;
   display: flex;
   flex-direction: column;
-  animation: win98PopIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  transform-origin: 32% 100%;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: transform 0.22s cubic-bezier(0.2, 0.85, 0.2, 1), opacity 0.18s ease, visibility 0.22s;
+  animation: win98PopIn 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Hiệu ứng thu nhỏ mượt xuống thanh Taskbar & bật lên lại */
+.win98-window-shell.minimized {
+  opacity: 0;
+  transform: translateY(180px) scale(0.22);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .win98-window-shell.closing {

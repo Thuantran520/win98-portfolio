@@ -30,6 +30,7 @@ export default function WindowApp({
   onOpenApp,
 }) {
   const [isClosing, setIsClosing] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
   const initial = DEFAULT_SIZES[appData.id] || { x: 140, y: 40, width: 480, height: 340 };
 
   const handleAnimatedClose = () => {
@@ -48,12 +49,28 @@ export default function WindowApp({
       bounds="parent"
       dragHandleClassName="title-bar"
       onMouseDown={onFocus}
-      disableDragging={appData.isMaximized}
-      enableResizing={!appData.isMaximized}
-      className={appData.isMaximized ? 'maximized-window' : ''}
-      style={{ display: appData.isMinimized ? 'none' : 'block', zIndex: appData.zIndex }}
+      disableDragging={appData.isMaximized || appData.isMinimized}
+      enableResizing={!appData.isMaximized && !appData.isMinimized}
+      onDragStart={() => setIsInteracting(true)}
+      onDragStop={() => setIsInteracting(false)}
+      onResizeStart={() => setIsInteracting(true)}
+      onResizeStop={() => setIsInteracting(false)}
+      className={[
+        !isInteracting ? 'win98-rnd-smooth' : '',
+        appData.isMaximized ? 'maximized-window' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={{
+        pointerEvents: appData.isMinimized ? 'none' : 'auto',
+        zIndex: appData.zIndex,
+      }}
     >
-      <div className={`window win98-window-shell ${isClosing ? 'closing' : ''}`}>
+      <div
+        className={`window win98-window-shell ${isClosing ? 'closing' : ''} ${
+          appData.isMinimized ? 'minimized' : ''
+        }`}
+      >
         <div
           className={`title-bar ${isActive ? '' : 'inactive'}`}
           onDoubleClick={onMaximize}

@@ -98,13 +98,16 @@ export default function Myproject({ username = 'Thuantran520' }) {
           value={`C:\\Users\\${username}\\Projects`}
           style={{ width: '175px', backgroundColor: '#fff', color: '#000', fontSize: '11px' }}
         />
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm repo..."
-          style={{ flexGrow: 1, minWidth: '100px', backgroundColor: '#fff', color: '#000', fontSize: '11px' }}
-        />
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexGrow: 1, minWidth: '115px' }}>
+          <img src="/icons/search.png" alt="" width="15" height="15" style={{ flexShrink: 0, imageRendering: 'pixelated' }} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm repo..."
+            style={{ width: '100%', backgroundColor: '#fff', color: '#000', fontSize: '11px' }}
+          />
+        </div>
         {/* Custom authentic Win98 dropdown (replaces modern native OS <select> popup) */}
         <div style={{ position: 'relative' }}>
           <button

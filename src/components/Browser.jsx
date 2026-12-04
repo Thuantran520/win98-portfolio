@@ -328,7 +328,14 @@ export default function Browser() {
             navigateToTab('google');
           }}
         >
-          <span style={{ fontSize: '15px', display: 'block' }}>🔍</span> Google
+          <img
+            src="/icons/google.png"
+            alt="Google"
+            width="16"
+            height="16"
+            style={{ display: 'block', margin: '0 auto 2px', imageRendering: 'pixelated' }}
+          />
+          Google
         </button>
       </div>
 
@@ -350,7 +357,11 @@ export default function Browser() {
             fontSize: '11px',
           }}
         />
-        <button type="submit" style={{ fontWeight: 'bold', minWidth: '42px' }}>
+        <button
+          type="submit"
+          style={{ fontWeight: 'bold', minWidth: '50px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
+        >
+          <img src="/icons/search.png" alt="" width="13" height="13" style={{ imageRendering: 'pixelated' }} />
           Go
         </button>
       </form>
@@ -399,7 +410,11 @@ export default function Browser() {
                     placeholder="Ví dụ: Rust, Windows 98, React, PC Shield..."
                   />
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <button type="submit" style={{ fontWeight: 'bold' }}>
+                    <button
+                      type="submit"
+                      style={{ fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                    >
+                      <img src="/icons/search.png" alt="" width="14" height="14" style={{ imageRendering: 'pixelated' }} />
                       Google Search
                     </button>
                     <button
@@ -472,7 +487,11 @@ export default function Browser() {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       style={{ flexGrow: 1, padding: '4px 6px', background: '#fff' }}
                     />
-                    <button type="submit" style={{ fontWeight: 'bold' }}>
+                    <button
+                      type="submit"
+                      style={{ fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                    >
+                      <img src="/icons/search.png" alt="" width="14" height="14" style={{ imageRendering: 'pixelated' }} />
                       Search
                     </button>
                     <button
@@ -764,6 +783,15 @@ export default function Browser() {
                         onClick={() => window.open('https://github.com/Thuantran520', '_blank', 'noopener,noreferrer')}
                       >
                         Mở GitHub ↗
+                      </button>
+                      <button
+                        type="button"
+                        className="news-action-btn outline"
+                        onClick={() => window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer')}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}
+                      >
+                        <img src="/icons/facebook.png" alt="" width="14" height="14" style={{ imageRendering: 'pixelated' }} />
+                        Facebook ↗
                       </button>
                       <button type="button" className="news-action-btn outline" onClick={handleCopyEmail}>
                         {copiedEmail ? '✓ Đã copy Email!' : 'Copy Email'}
