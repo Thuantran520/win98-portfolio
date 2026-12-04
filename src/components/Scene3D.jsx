@@ -215,18 +215,30 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, on
   });
 
   const handleClick = (e) => {
-    if (e.delta > 4) return;
-    const name = e.object?.name || '';
+    if (e.delta > 8) return;
+    const obj = e.object;
+    const name = obj?.name || '';
+    const matName = obj?.material?.name || '';
+    // Walk up parents too in case mesh name was sanitized by GLTFLoader
+    let hasPhoto1 = name.includes('Photography_Type1') || matName === 'Photography-Type_1';
+    let hasPhoto2 = name.includes('Photography_Type2') || matName === 'Photography-Type_2';
+    let cur = obj?.parent;
+    while (cur && !hasPhoto1 && !hasPhoto2) {
+      if (cur.name?.includes('Photography_Type1')) hasPhoto1 = true;
+      if (cur.name?.includes('Photography_Type2')) hasPhoto2 = true;
+      cur = cur.parent;
+    }
+
     if (name.includes('Lamp')) {
       e.stopPropagation();
       onToggleNight();
     } else if (name.includes('Chair')) {
       e.stopPropagation();
       chairSpinOffsetRef.current += Math.PI / 4; // Swivel chair 45° on click!
-    } else if (name.includes('Photography_Type2') || name.includes('Photography-Type_2')) {
+    } else if (hasPhoto2) {
       e.stopPropagation();
       onFocusPhoto?.('photo2');
-    } else if (name.includes('Photography_Type1') || name.includes('Photography-Type_1')) {
+    } else if (hasPhoto1) {
       e.stopPropagation();
       onFocusPhoto?.('photo1');
     }
@@ -234,7 +246,13 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, on
 
   const handlePointerOver = (e) => {
     const name = e.object?.name || '';
-    if (name.includes('Lamp') || name.includes('Chair') || name.includes('Photography')) {
+    const matName = e.object?.material?.name || '';
+    if (
+      name.includes('Lamp') ||
+      name.includes('Chair') ||
+      name.includes('Photography') ||
+      matName.includes('Photography')
+    ) {
       e.stopPropagation();
       document.body.style.cursor = 'pointer';
     }
@@ -432,7 +450,7 @@ function FramedPaintingModel({ config, onFocusPainting, onLoaded }) {
       rotation={[0, config.paintingRotY, 0]}
       scale={config.paintingScale}
       onClick={(e) => {
-        if (e.delta > 4) return;
+        if (e.delta > 8) return;
         e.stopPropagation();
         onFocusPainting?.();
       }}
@@ -445,6 +463,11 @@ function FramedPaintingModel({ config, onFocusPainting, onLoaded }) {
       }}
     >
       <primitive object={scene} />
+      {/* Invisible full-face hitbox so clicking anywhere on the painting always zooms smoothly */}
+      <mesh position={[0.02, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[0.62, 0.36]} />
+        <meshBasicMaterial transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} />
+      </mesh>
     </group>
   );
 }
@@ -889,7 +912,7 @@ function CameraRig({ focusTarget, config }) {
       }
     } else if (focusTarget === 'painting') {
       const fwdAngle = config.paintingRotY + Math.PI / 2;
-      const zoomDist = 0.72 * config.paintingScale;
+      const zoomDist = 0.66 * config.paintingScale;
       desiredTarget.set(config.paintingX, config.paintingY, config.paintingZ);
       desiredPos.set(
         config.paintingX + Math.sin(fwdAngle) * zoomDist,
@@ -906,12 +929,12 @@ function CameraRig({ focusTarget, config }) {
     } else if (focusTarget === 'photo2') {
       const px = -1.288 + config.photo2X * 0.001;
       const pz = -0.834 + config.photo2Z * 0.001;
-      const py = 0.816 + 0.11 * config.photo2Scale;
+      const py = 0.816 + 0.095 * config.photo2Scale;
       desiredTarget.set(px, py, pz);
       desiredPos.set(
-        px + Math.sin(config.photo2RotY) * 0.28,
-        py + 0.02,
-        pz + Math.cos(config.photo2RotY) * 0.28
+        px + Math.sin(config.photo2RotY) * 0.22,
+        py + 0.015,
+        pz + Math.cos(config.photo2RotY) * 0.22
       );
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
@@ -923,12 +946,12 @@ function CameraRig({ focusTarget, config }) {
     } else if (focusTarget === 'photo1') {
       const px = -1.288 + config.photo1X * 0.001;
       const pz = -0.834 + config.photo1Z * 0.001;
-      const py = 0.816 + 0.08 * config.photo1Scale;
+      const py = 0.816 + 0.068 * config.photo1Scale;
       desiredTarget.set(px, py, pz);
       desiredPos.set(
-        px + Math.sin(config.photo1RotY) * 0.27,
-        py + 0.025,
-        pz + Math.cos(config.photo1RotY) * 0.27
+        px + Math.sin(config.photo1RotY) * 0.21,
+        py + 0.02,
+        pz + Math.cos(config.photo1RotY) * 0.21
       );
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
@@ -1493,12 +1516,20 @@ export default function Scene3D({ onSwitchTo2D }) {
 
   const bgColor = isNight ? '#1f1314' : '#d4cec6';
 
+  const last3dFocusRef = useRef(0);
+  const trigger3dFocus = (targetId) => {
+    last3dFocusRef.current = Date.now();
+    setFocusTarget((cur) => (cur === targetId ? null : targetId));
+  };
+
   return (
     <div
       ref={rootRef}
       className="scene3d-root"
       style={{ backgroundColor: bgColor }}
       onClick={() => {
+        // Ignore the bubbled DOM click that just triggered a 3D mesh focus!
+        if (Date.now() - last3dFocusRef.current < 180) return;
         if (focusTarget) setFocusTarget(null);
       }}
     >
@@ -1606,7 +1637,7 @@ export default function Scene3D({ onSwitchTo2D }) {
             onToggleNight={toggleNightWithWave}
             chairRotY={config.chairRotY}
             config={config}
-            onFocusPhoto={(id) => setFocusTarget((cur) => (cur === id ? null : id))}
+            onFocusPhoto={trigger3dFocus}
             onLoaded={markModelLoaded}
           />
         </Suspense>
@@ -1648,7 +1679,7 @@ export default function Scene3D({ onSwitchTo2D }) {
         <Suspense fallback={null}>
           <FramedPaintingModel
             config={config}
-            onFocusPainting={() => setFocusTarget((cur) => (cur === 'painting' ? null : 'painting'))}
+            onFocusPainting={() => trigger3dFocus('painting')}
             onLoaded={markModelLoaded}
           />
         </Suspense>
