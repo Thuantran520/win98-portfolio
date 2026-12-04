@@ -279,7 +279,7 @@ function DeskCables({ config }) {
 }
 
 function PlantModel({ config, onLoaded }) {
-  const { scene } = useGLTF('/models/ficus_elastica.glb');
+  const { scene } = useGLTF('/models/ficus_elastica.glb?v=2');
 
   useEffect(() => {
     scene.traverse((child) => {
@@ -1462,4 +1462,4 @@ useGLTF.preload('/models/retro_style_computer.glb');
 useGLTF.preload('/models/commodore_amiga_500__computer.glb');
 useGLTF.preload('/models/zennetz_90s_notebook.glb');
 useGLTF.preload('/models/psx_computer_case.glb');
-useGLTF.preload('/models/ficus_elastica.glb');
+useGLTF.preload('/models/ficus_elastica.glb?v=2');
