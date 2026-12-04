@@ -116,12 +116,12 @@ export default function Terminal({ closeApp, onOpenApp }) {
       ].forEach((t) => lines.push(makeLine(t)));
     } else if (cmd.startsWith('open ')) {
       const target = cmd.slice(5).trim();
-      const map = { browser: 'browser', ie: 'browser', projects: 'projects', contact: 'contact', mail: 'contact', minesweeper: 'minesweeper', mine: 'minesweeper', wordle: 'wordle', snake: 'snake', chess: 'chess' };
+      const map = { browser: 'browser', ie: 'browser', projects: 'projects', certificates: 'certificates', certs: 'certificates', cert: 'certificates', contact: 'contact', mail: 'contact', minesweeper: 'minesweeper', mine: 'minesweeper', wordle: 'wordle', snake: 'snake', chess: 'chess' };
       if (map[target] && onOpenApp) {
         onOpenApp(map[target]);
         lines.push(makeLine(`Đang mở ${target}...`));
       } else {
-        lines.push(makeLine(`Không tìm thấy app '${target}'. Thử: open browser | open projects | open contact | open minesweeper | open wordle | open snake | open chess`));
+        lines.push(makeLine(`Không tìm thấy app '${target}'. Thử: open browser | open projects | open certs | open contact | open minesweeper | open wordle | open snake | open chess`));
       }
     } else if (cmd === 'projects') {
       try {

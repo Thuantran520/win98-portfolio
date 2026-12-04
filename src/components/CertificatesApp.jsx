@@ -1,0 +1,479 @@
+import { useMemo, useState } from 'react';
+
+const STORAGE_KEY = 'win98_certificates_custom_v1';
+
+// Bạn có thể chỉnh sửa trực tiếp danh sách chứng chỉ thật của bạn tại đây
+// (hoặc thêm ảnh vào public/certificates/... và điền đường dẫn vào trường `image`)
+const DEFAULT_CERTIFICATES = [
+  {
+    id: 'cert-1',
+    title: 'Software Engineering — Sinh viên Năm 3',
+    issuer: 'Đại học Nguyễn Tất Thành (NTTU)',
+    date: '2023 – 2027',
+    category: 'Học vấn',
+    credentialId: 'NTTU-SWE-K23',
+    verifyUrl: 'https://github.com/Thuantran520',
+    image: '',
+    skills: ['C++', 'DSA', 'Software Architecture', 'Database'],
+    summary: 'Chương trình đào tạo Kỹ thuật Phần mềm tập trung vào cấu trúc dữ liệu, giải thuật và phát triển hệ thống thực tế.',
+  },
+  {
+    id: 'cert-2',
+    title: 'Systems & Network Security (Rust CLI)',
+    issuer: 'Self-Directed / Open Source Portfolio',
+    date: '2025 – 2026',
+    category: 'Hệ thống',
+    credentialId: 'PC-SHIELD-RS',
+    verifyUrl: 'https://github.com/Thuantran520',
+    image: '',
+    skills: ['Rust', 'ARP Security', 'Networking', 'CLI'],
+    summary: 'Hoàn thiện dự án PC Shield giám sát gói tin mạng thời gian thực và phát hiện ARP Spoofing bằng Rust.',
+  },
+  {
+    id: 'cert-3',
+    title: 'Full-Stack Web & 3D Interactive UI',
+    issuer: 'Portfolio Showcase',
+    date: '2026',
+    category: 'Lập trình',
+    credentialId: 'WIN98-3D-2026',
+    verifyUrl: 'https://github.com/Thuantran520/win98-portfolio',
+    image: '',
+    skills: ['React 19', 'Three.js', 'Vite', 'JavaScript'],
+    summary: 'Xây dựng không gian làm việc Windows 98 3D tương tác trực tiếp trên trình duyệt.',
+  },
+];
+
+export default function CertificatesApp() {
+  const [customCerts, setCustomCerts] = useState(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const allCerts = useMemo(() => [...customCerts, ...DEFAULT_CERTIFICATES], [customCerts]);
+  const [selectedId, setSelectedId] = useState(() => DEFAULT_CERTIFICATES[0].id);
+  const [category, setCategory] = useState('Tất cả');
+  const [query, setQuery] = useState('');
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  // Add form state
+  const [formTitle, setFormTitle] = useState('');
+  const [formIssuer, setFormIssuer] = useState('');
+  const [formDate, setFormDate] = useState('2026');
+  const [formUrl, setFormUrl] = useState('');
+  const [formImage, setFormImage] = useState('');
+
+  const categories = useMemo(() => {
+    const set = new Set(['Tất cả', ...allCerts.map((c) => c.category)]);
+    return Array.from(set);
+  }, [allCerts]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allCerts.filter((c) => {
+      const matchCat = category === 'Tất cả' || c.category === category;
+      const matchQ =
+        !q ||
+        c.title.toLowerCase().includes(q) ||
+        c.issuer.toLowerCase().includes(q) ||
+        (c.skills || []).some((s) => s.toLowerCase().includes(q));
+      return matchCat && matchQ;
+    });
+  }, [allCerts, category, query]);
+
+  const activeCert = filtered.find((c) => c.id === selectedId) || filtered[0] || null;
+
+  const handleAddCert = (e) => {
+    e.preventDefault();
+    if (!formTitle.trim()) return;
+    const newItem = {
+      id: `custom-${Date.now()}`,
+      title: formTitle.trim(),
+      issuer: formIssuer.trim() || 'Tổ chức cấp chứng chỉ',
+      date: formDate.trim() || '2026',
+      category: 'Chứng chỉ',
+      credentialId: `CERT-${String(Date.now()).slice(-5)}`,
+      verifyUrl: formUrl.trim(),
+      image: formImage.trim(),
+      skills: ['Verified'],
+      summary: 'Chứng chỉ được thêm trực tiếp từ Windows 98 Certificate Viewer.',
+      isCustom: true,
+    };
+    const next = [newItem, ...customCerts];
+    setCustomCerts(next);
+    setSelectedId(newItem.id);
+    setShowAddForm(false);
+    setFormTitle('');
+    setFormIssuer('');
+    setFormUrl('');
+    setFormImage('');
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore storage quota
+    }
+  };
+
+  const handleDeleteCustom = (id) => {
+    const next = customCerts.filter((c) => c.id !== id);
+    setCustomCerts(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        background: '#c0c0c0',
+        fontFamily: '"MS Sans Serif", Tahoma, sans-serif',
+        fontSize: '12px',
+        color: '#000',
+      }}
+    >
+      {/* Top Toolbar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '5px',
+          padding: '4px 6px',
+          borderBottom: '1px solid #808080',
+          boxShadow: 'inset 0 -1px 0 #fff',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexGrow: 1, minWidth: '120px' }}>
+          <img src="/icons/search.png" alt="" width="14" height="14" style={{ imageRendering: 'pixelated' }} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm chứng chỉ, kỹ năng..."
+            style={{ width: '100%', background: '#fff', color: '#000', fontSize: '11px' }}
+          />
+        </div>
+
+        <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap' }}>
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              style={{
+                minWidth: 'auto',
+                padding: '2px 7px',
+                fontSize: '11px',
+                fontWeight: category === cat ? 'bold' : 'normal',
+                background: category === cat ? '#000080' : undefined,
+                color: category === cat ? '#fff' : undefined,
+              }}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowAddForm((s) => !s)}
+          style={{ minWidth: 'auto', padding: '2px 8px', fontSize: '11px', fontWeight: 'bold' }}
+        >
+          {showAddForm ? 'Đóng form' : '+ Thêm'}
+        </button>
+      </div>
+
+      {/* Optional Add Certificate Drawer */}
+      {showAddForm && (
+        <form
+          onSubmit={handleAddCert}
+          style={{
+            background: '#dfdfdf',
+            borderBottom: '1px solid #808080',
+            padding: '6px 8px',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '5px',
+          }}
+        >
+          <input
+            type="text"
+            required
+            placeholder="Tên chứng chỉ (vd: AWS Cloud Practitioner)"
+            value={formTitle}
+            onChange={(e) => setFormTitle(e.target.value)}
+            style={{ background: '#fff', color: '#000', fontSize: '11px' }}
+          />
+          <input
+            type="text"
+            placeholder="Đơn vị cấp (vd: Coursera / Google / Cisco)"
+            value={formIssuer}
+            onChange={(e) => setFormIssuer(e.target.value)}
+            style={{ background: '#fff', color: '#000', fontSize: '11px' }}
+          />
+          <input
+            type="text"
+            placeholder="Link xác thực (tùy chọn)"
+            value={formUrl}
+            onChange={(e) => setFormUrl(e.target.value)}
+            style={{ background: '#fff', color: '#000', fontSize: '11px' }}
+          />
+          <div style={{ display: 'flex', gap: '4px' }}>
+            <input
+              type="text"
+              placeholder="Năm (vd: 2026)"
+              value={formDate}
+              onChange={(e) => setFormDate(e.target.value)}
+              style={{ width: '74px', background: '#fff', color: '#000', fontSize: '11px' }}
+            />
+            <input
+              type="text"
+              placeholder="Link ảnh chứng chỉ (tùy chọn)"
+              value={formImage}
+              onChange={(e) => setFormImage(e.target.value)}
+              style={{ flexGrow: 1, background: '#fff', color: '#000', fontSize: '11px' }}
+            />
+            <button type="submit" style={{ minWidth: 'auto', padding: '2px 8px', fontWeight: 'bold' }}>
+              Lưu
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Main 2-Pane Split View */}
+      <div style={{ flexGrow: 1, minHeight: 0, display: 'flex', gap: '6px', padding: '6px' }}>
+        {/* Left Certificate List */}
+        <div
+          style={{
+            width: '190px',
+            flexShrink: 0,
+            background: '#fff',
+            border: '2px inset #808080',
+            overflowY: 'auto',
+            padding: '4px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '3px',
+          }}
+        >
+          {filtered.length === 0 ? (
+            <div style={{ padding: '16px 8px', color: '#666', textAlign: 'center', fontSize: '11px' }}>
+              Không tìm thấy chứng chỉ nào.
+            </div>
+          ) : (
+            filtered.map((cert) => {
+              const isSelected = activeCert?.id === cert.id;
+              return (
+                <button
+                  key={cert.id}
+                  type="button"
+                  onClick={() => setSelectedId(cert.id)}
+                  style={{
+                    minWidth: 'auto',
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '5px 6px',
+                    boxShadow: 'none',
+                    border: isSelected ? '1px dotted #fff' : '1px solid transparent',
+                    background: isSelected ? '#000080' : 'transparent',
+                    color: isSelected ? '#fff' : '#000',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '6px',
+                  }}
+                >
+                  <img
+                    src="/icons/certificate.png"
+                    alt=""
+                    width="18"
+                    height="18"
+                    style={{ flexShrink: 0, marginTop: '1px', imageRendering: 'pixelated' }}
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontWeight: 'bold',
+                        fontSize: '11.5px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {cert.title}
+                    </div>
+                    <div style={{ fontSize: '10px', opacity: isSelected ? 0.85 : 0.65 }}>
+                      {cert.issuer} · {cert.date}
+                    </div>
+                  </div>
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Right Certificate Frame Viewer */}
+        <div
+          style={{
+            flexGrow: 1,
+            minWidth: 0,
+            background: '#2c2c2c',
+            border: '2px inset #808080',
+            padding: '12px',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {activeCert ? (
+            <div
+              style={{
+                width: '100%',
+                maxWidth: '460px',
+                background: '#faf6ec',
+                color: '#1b1712',
+                border: '4px double #7c5c22',
+                outline: '2px solid #c5a059',
+                padding: '16px 18px',
+                boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
+                textAlign: 'center',
+              }}
+            >
+              {activeCert.image ? (
+                <img
+                  src={activeCert.image}
+                  alt={activeCert.title}
+                  style={{
+                    width: '100%',
+                    maxHeight: '220px',
+                    objectFit: 'contain',
+                    border: '1px solid #b89b5e',
+                    marginBottom: '10px',
+                    background: '#fff',
+                  }}
+                />
+              ) : (
+                <div style={{ marginBottom: '6px' }}>
+                  <img
+                    src="/icons/certificate.png"
+                    alt=""
+                    width="34"
+                    height="34"
+                    style={{ imageRendering: 'pixelated' }}
+                  />
+                </div>
+              )}
+
+              <div
+                style={{
+                  fontSize: '10px',
+                  letterSpacing: '2px',
+                  textTransform: 'uppercase',
+                  color: '#7c5c22',
+                  fontWeight: 'bold',
+                }}
+              >
+                CERTIFICATE OF ACHIEVEMENT
+              </div>
+
+              <h3
+                style={{
+                  margin: '6px 0 4px',
+                  fontFamily: "'Playfair Display', Georgia, serif",
+                  fontSize: '17px',
+                  color: '#111',
+                }}
+              >
+                {activeCert.title}
+              </h3>
+
+              <div style={{ fontSize: '11.5px', color: '#444', marginBottom: '8px' }}>
+                Cấp cho <b>Trần Phan Minh Thuận</b> · {activeCert.issuer} ({activeCert.date})
+              </div>
+
+              {activeCert.summary && (
+                <p style={{ fontSize: '11.5px', lineHeight: 1.45, color: '#2b251c', margin: '0 0 10px' }}>
+                  {activeCert.summary}
+                </p>
+              )}
+
+              {activeCert.skills?.length > 0 && (
+                <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '4px', marginBottom: '10px' }}>
+                  {activeCert.skills.map((s) => (
+                    <span
+                      key={s}
+                      style={{
+                        fontSize: '10px',
+                        padding: '1px 6px',
+                        border: '1px solid #9c7d3c',
+                        background: '#f3ead3',
+                        fontWeight: 'bold',
+                      }}
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  gap: '6px',
+                  flexWrap: 'wrap',
+                  paddingTop: '8px',
+                  borderTop: '1px solid #d7c7a0',
+                }}
+              >
+                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '10px', color: '#555' }}>
+                  ID: {activeCert.credentialId}
+                </span>
+                {activeCert.verifyUrl && (
+                  <button
+                    type="button"
+                    onClick={() => window.open(activeCert.verifyUrl, '_blank', 'noopener,noreferrer')}
+                    style={{ minWidth: 'auto', padding: '2px 8px', fontSize: '11px', fontWeight: 'bold' }}
+                  >
+                    Xem chứng chỉ ↗
+                  </button>
+                )}
+                {activeCert.isCustom && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCustom(activeCert.id)}
+                    style={{ minWidth: 'auto', padding: '2px 7px', fontSize: '11px', color: '#991b1b' }}
+                  >
+                    Xóa
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div style={{ color: '#ccc' }}>Chọn một chứng chỉ ở danh sách bên trái để xem chi tiết.</div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Win98 Status Bar */}
+      <div className="status-bar" style={{ margin: '0 4px 2px' }}>
+        <p className="status-bar-field">Tổng cộng: {filtered.length} chứng chỉ</p>
+        <p className="status-bar-field" style={{ flexGrow: 0, whiteSpace: 'nowrap' }}>
+          Verified Portfolio
+        </p>
+      </div>
+    </div>
+  );
+}

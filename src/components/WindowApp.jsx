@@ -8,11 +8,13 @@ import WordleGame from './WordleGame';
 import SnakeGame from './SnakeGame';
 import ChessGame from './ChessGame';
 import ContactApp from './ContactApp';
+import CertificatesApp from './CertificatesApp';
 
 const DEFAULT_SIZES = {
   terminal: { x: 115, y: 38, width: 520, height: 340 },
   browser: { x: 130, y: 32, width: 660, height: 460 },
   projects: { x: 150, y: 52, width: 560, height: 400 },
+  certificates: { x: 135, y: 36, width: 610, height: 420 },
   contact: { x: 145, y: 42, width: 540, height: 390 },
   minesweeper: { x: 170, y: 40, width: 420, height: 420 },
   wordle: { x: 175, y: 34, width: 410, height: 470 },
@@ -134,6 +136,8 @@ export default function WindowApp({
               <Myproject />
             </div>
           )}
+
+          {appData.id === 'certificates' && <CertificatesApp />}
 
           {appData.id === 'contact' && <ContactApp />}
 
