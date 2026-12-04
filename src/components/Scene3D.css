@@ -1,0 +1,393 @@
+/* src/components/Scene3D.css */
+
+.scene3d-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  transition: background-color 0.5s ease;
+}
+
+/* --- CRT Screen Container mounted in 3D --- */
+.crt-screen-frame {
+  width: 1024px;
+  height: 749px;
+  position: relative;
+  overflow: hidden;
+  background: #0c0e10;
+  border: none;
+  border-radius: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.crt-os-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Realistic dusty smudges, fingerprints & vertical glass reflection band */
+.crt-glass-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99998;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+
+/* Dynamic 3D-tracked CRT glass reflection (slides smoothly as camera orbits!), scanlines & vignette */
+.crt-scanlines {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 99999;
+  background:
+    /* 3D camera-tracked curved glass specular reflection */
+    radial-gradient(
+      ellipse 52% 44% at var(--glare-x, 55%) var(--glare-y, 38%),
+      rgba(225, 240, 255, var(--glare-alpha, 0.22)) 0%,
+      rgba(175, 212, 255, calc(var(--glare-alpha, 0.22) * 0.45)) 38%,
+      rgba(255, 255, 255, 0) 72%
+    ),
+    /* Soft 3D diagonal glass sheen band tracking horizontal orbit */
+    linear-gradient(
+      102deg,
+      rgba(255, 255, 255, 0) calc(var(--glare-x, 55%) - 14%),
+      rgba(180, 215, 255, calc(var(--glare-alpha, 0.22) * 0.55)) var(--glare-x, 55%),
+      rgba(255, 255, 255, 0) calc(var(--glare-x, 55%) + 14%)
+    ),
+    /* Subtle horizontal CRT scanlines */
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.08) 0px,
+      rgba(0, 0, 0, 0.08) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    /* Deep curved-tube edge vignette */
+    radial-gradient(
+      ellipse 78% 76% at 50% 50%,
+      rgba(0, 0, 0, 0) 56%,
+      rgba(0, 0, 0, 0.24) 84%,
+      rgba(0, 0, 0, 0.54) 100%
+    );
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.52);
+}
+
+/* Click overlay when in Desk Overview mode so clicking the CRT zooms in */
+.crt-focus-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100000;
+  cursor: zoom-in;
+  background: transparent;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+  transition: background 0.25s ease;
+}
+
+.crt-focus-overlay:hover {
+  background: rgba(0, 128, 128, 0.08);
+}
+
+.crt-focus-hint {
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-family: 'Courier New', monospace;
+  font-size: 20px;
+  padding: 8px 18px;
+  border: 2px solid #c0c0c0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: all 0.2s ease;
+}
+
+.crt-focus-overlay:hover .crt-focus-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Powered-off CRT screen (pure dark black curved glass look) */
+.crt-power-off {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse 70% 55% at 38% 30%, #1c2226 0%, #090b0d 55%, #020304 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-family: 'Courier New', monospace;
+  cursor: pointer;
+  gap: 14px;
+}
+
+.crt-power-off-btn {
+  font-family: 'Courier New', monospace;
+  font-size: 22px;
+  padding: 10px 22px;
+  background: #1a1f24;
+  color: #4ade80;
+  border: 2px solid #4ade80;
+  cursor: pointer;
+}
+
+.crt-power-off-btn:hover {
+  background: #4ade80;
+  color: #000;
+}
+
+/* --- Retro Minimalist HUD (Top-Left, inspired by Henry Heffernan) --- */
+.hud-overlay {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.hud-badge {
+  background: #0a0a0a;
+  color: #f3f4f6;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: auto;
+}
+
+.hud-badge.sub {
+  font-weight: 400;
+  color: #a1a1aa;
+  font-size: 11px;
+}
+
+.hud-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  background: #0a0a0a;
+  color: #e4e4e7;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: auto;
+  min-height: auto;
+  box-shadow: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-btn:hover {
+  background: #f4f4f5;
+  color: #09090b;
+  border-color: #f4f4f5;
+}
+
+.hud-btn.active {
+  background: #f4f4f5;
+  color: #09090b;
+  border-color: #f4f4f5;
+}
+
+.hud-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: rgba(11, 11, 11, 0.82);
+  color: #e2e8f0;
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 12px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* --- Upgraded Retro BIOS / Win98 3D Preloader --- */
+.scene-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse at center, #0e1c24 0%, #06090e 75%);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.scene-loader.fade-out {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+
+.scene-loader-window {
+  width: 390px;
+  max-width: 92vw;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+}
+
+.loader-checklist {
+  background: #090c10;
+  color: #cbd5e1;
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 11px;
+  padding: 8px 10px;
+  border: 2px inset #808080;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.loader-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.loader-item .ok {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.loader-item .wait {
+  color: #94a3b8;
+}
+
+/* Subtle warm/cool radiating light pulse when toggling Day/Night */
+@keyframes lampRadiateWave {
+  0% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.6);
+  }
+}
+
+.lamp-wave-fx {
+  position: fixed;
+  top: 44%;
+  left: 68%;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 150;
+  animation: lampRadiateWave 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.lamp-wave-fx.to-night {
+  background: radial-gradient(circle, rgba(255, 200, 120, 0.48) 0%, rgba(11, 15, 23, 0.32) 45%, transparent 72%);
+}
+
+.lamp-wave-fx.to-day {
+  background: radial-gradient(circle, rgba(255, 250, 235, 0.58) 0%, rgba(214, 218, 224, 0.25) 45%, transparent 72%);
+}
+
+/* --- Calibrator Drawer (Top-Right) --- */
+.calibrator-panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 220;
+  width: 280px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: rgba(12, 14, 18, 0.92);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 12px;
+  font-family: 'Courier New', Consolas, monospace;
+  font-size: 11px;
+  backdrop-filter: blur(6px);
+}
+
+.calibrator-panel h4 {
+  margin: 0 0 8px 0;
+  font-size: 12px;
+  color: #38bdf8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 4px;
+}
+
+.calibrator-section {
+  margin-bottom: 10px;
+}
+
+.calibrator-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 48px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.calibrator-row input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+
+.calibrator-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.calibrator-actions button {
+  flex: 1;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 5px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  min-width: auto;
+  box-shadow: none;
+}
+
+.calibrator-actions button:hover {
+  background: #008080;
+}

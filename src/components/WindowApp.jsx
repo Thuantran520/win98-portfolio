@@ -1,67 +1,132 @@
+import { useState } from 'react';
 import { Rnd } from 'react-rnd';
-import Terminal from './Terminal'; // Import file Terminal mới làm
+import Terminal from './Terminal';
 import Browser from './Browser';
 import Myproject from './Myproject';
-import FlappyBird from './FlappyBird';
+import MinesweeperGame from './MinesweeperGame';
+import WordleGame from './WordleGame';
+import SnakeGame from './SnakeGame';
+import ChessGame from './ChessGame';
+import ContactApp from './ContactApp';
 
-export default function WindowApp({ appData, onMinimize, onMaximize, onClose, onFocus }) {
+const DEFAULT_SIZES = {
+  terminal: { x: 115, y: 38, width: 520, height: 340 },
+  browser: { x: 130, y: 32, width: 660, height: 460 },
+  projects: { x: 150, y: 52, width: 560, height: 400 },
+  contact: { x: 145, y: 42, width: 540, height: 390 },
+  minesweeper: { x: 170, y: 40, width: 420, height: 420 },
+  wordle: { x: 175, y: 34, width: 410, height: 470 },
+  snake: { x: 170, y: 40, width: 470, height: 430 },
+  chess: { x: 185, y: 36, width: 430, height: 450 },
+};
+
+export default function WindowApp({
+  appData,
+  isActive,
+  onMinimize,
+  onMaximize,
+  onClose,
+  onFocus,
+  onOpenApp,
+}) {
+  const [isClosing, setIsClosing] = useState(false);
+  const initial = DEFAULT_SIZES[appData.id] || { x: 140, y: 40, width: 480, height: 340 };
+
+  const handleAnimatedClose = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    setTimeout(() => {
+      onClose();
+    }, 130);
+  };
+
   return (
     <Rnd
-      default={{ x: appData.id === 'terminal' ? 50 : 200, y: 50, width: appData.id === 'browser' ? 600 : 450, height: appData.id === 'browser' ? 400 : 300 }}
+      default={initial}
+      minWidth={280}
+      minHeight={200}
+      bounds="parent"
       dragHandleClassName="title-bar"
       onMouseDown={onFocus}
       disableDragging={appData.isMaximized}
       enableResizing={!appData.isMaximized}
-      className={appData.isMaximized ? "maximized-window" : ""}
+      className={appData.isMaximized ? 'maximized-window' : ''}
       style={{ display: appData.isMinimized ? 'none' : 'block', zIndex: appData.zIndex }}
     >
-      <div className="window" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
-
-        <div className="title-bar">
+      <div className={`window win98-window-shell ${isClosing ? 'closing' : ''}`}>
+        <div
+          className={`title-bar ${isActive ? '' : 'inactive'}`}
+          onDoubleClick={onMaximize}
+        >
           <div className="title-bar-text" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <img src={`https://win98icons.alexmeub.com/icons/png/${appData.icon}`} width="16" alt="icon" />
+            <img src={appData.icon} width="16" height="16" alt="icon" style={{ imageRendering: 'pixelated' }} />
             {appData.title}
           </div>
           <div className="title-bar-controls">
-            <button aria-label="Minimize" onMouseDown={(e) => { e.stopPropagation(); onMinimize(); }}></button>
-            <button aria-label={appData.isMaximized ? "Restore" : "Maximize"} onMouseDown={(e) => { e.stopPropagation(); onMaximize(); }}></button>
-            <button aria-label="Close" onMouseDown={(e) => { e.stopPropagation(); onClose(); }}></button>
+            <button
+              type="button"
+              aria-label="Minimize"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onMinimize();
+              }}
+            />
+            <button
+              type="button"
+              aria-label={appData.isMaximized ? 'Restore' : 'Maximize'}
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                onMaximize();
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Close"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleAnimatedClose();
+              }}
+            />
           </div>
         </div>
 
-        {/* NỘI DUNG BÊN TRONG CỬA SỔ SẼ THAY ĐỔI TÙY THEO ID */}
-        <div className="window-body" style={{
-          flexGrow: 1, margin: 0, display: 'flex', flexDirection: 'column',overflow: 'hidden', 
-          padding: appData.id === 'browser' ? 0 : '5px',
-          fontSize: appData.id === 'terminal' && appData.isMaximized ? '18px' : '12px', // Tăng font size nếu là Terminal và đang Maximize
-          paddingTop: appData.id === 'terminal' && appData.isMaximized ? '15px' : '10px',
-          backgroundColor: appData.id === 'terminal' ? '#000' : '#c0c0c0',
-          color: appData.id === 'terminal' ? '#0f0' : '#000'
-        }}>
+        {/* NỘI DUNG BÊN TRONG CỬA SỔ */}
+        <div
+          className="window-body"
+          style={{
+            flexGrow: 1,
+            margin: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            padding: appData.id === 'browser' ? 0 : '5px',
+            fontSize: appData.id === 'terminal' ? (appData.isMaximized ? '16px' : '13px') : '12px',
+            backgroundColor: appData.id === 'terminal' ? '#000' : '#c0c0c0',
+            color: appData.id === 'terminal' ? '#0f0' : '#000',
+          }}
+        >
+          {appData.id === 'terminal' && <Terminal closeApp={handleAnimatedClose} onOpenApp={onOpenApp} />}
 
-          {/* 1. Nếu là Terminal */}
-          {appData.id === 'terminal' && (
-            // Gọi component Terminal ra, truyền hàm onClose vào để lệnh "exit" có thể tự tắt cửa sổ
-            <Terminal closeApp={onClose} />
-          )}
+          {appData.id === 'browser' && <Browser />}
 
-          {/* 2. Nếu là Trình duyệt (Browser) */}
-          {appData.id === 'browser' && (
-            <Browser />
-          )}
-
-          {/* 3. Nếu là Folder Projects */}
           {appData.id === 'projects' && (
-            <div style={{ backgroundColor: '#fff', height: '100%', padding: '10px' }}>
+            <div style={{ backgroundColor: '#fff', height: '100%', display: 'flex', flexDirection: 'column' }}>
               <Myproject />
             </div>
           )}
 
-          {/* 4. Nếu là Game Flappy Bird */}
-          {appData.id === 'game' && (
-            <FlappyBird />
-          )}
+          {appData.id === 'contact' && <ContactApp />}
 
+          {appData.id === 'minesweeper' && <MinesweeperGame />}
+
+          {appData.id === 'wordle' && <WordleGame isActive={isActive} />}
+
+          {appData.id === 'snake' && <SnakeGame isActive={isActive} />}
+
+          {appData.id === 'chess' && <ChessGame isMaximized={appData.isMaximized} />}
         </div>
       </div>
     </Rnd>

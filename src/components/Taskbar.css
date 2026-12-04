@@ -5,12 +5,12 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 35px;
+  height: 36px;
   background-color: #c0c0c0;
   border-top: 2px solid #dfdfdf;
   display: flex;
   align-items: center;
-  padding: 0 4px;
+  padding: 0 22px;
   z-index: 9999;
 }
 
@@ -18,12 +18,50 @@
   font-weight: bold;
 }
 
+@keyframes startMenuSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scaleY(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
 .start-menu {
   position: absolute;
-  bottom: 35px;
-  left: 2px;
-  width: 200px;
+  bottom: 36px;
+  left: 8px;
+  width: 225px;
   z-index: 10000;
+  padding: 2px;
+  transform-origin: bottom left;
+  animation: startMenuSlideUp 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.start-menu-layout {
+  display: flex;
+  align-items: stretch;
+}
+
+.start-menu-sidebar {
+  width: 24px;
+  background: linear-gradient(180deg, #000080 0%, #1084d0 100%);
+  color: #fff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.start-menu-sidebar span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }
 
 .start-menu-items {
@@ -32,6 +70,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex-grow: 1;
 }
 
 /* Style cho các lựa chọn trong Menu */

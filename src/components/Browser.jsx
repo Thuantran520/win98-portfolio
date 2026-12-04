@@ -1,176 +1,826 @@
-import { useState } from 'react';
-import Myavatar from '../assets/avatar2.jpg'; 
+import { useEffect, useRef, useState } from 'react';
+import Myavatar from '../assets/avatar2.jpg';
+import './Browser.css';
+
+const SECTIONS = [
+  { id: 'about', label: 'Trang Nhất' },
+  { id: 'projects', label: 'Dự Án' },
+  { id: 'skills', label: 'Kỹ Năng' },
+  { id: 'contact', label: 'Liên Hệ' },
+  { id: 'google', label: '🔍 Google 1998' },
+];
+
+const FEATURED_PROJECTS = [
+  {
+    kicker: 'HỆ THỐNG & BẢO MẬT · RUST · 2025–2026',
+    status: 'ACTIVE',
+    title: 'PC Shield — Giám Sát Mạng & Chống ARP Spoofing',
+    summary:
+      'Công cụ hệ thống viết bằng Rust giúp theo dõi gói tin mạng theo thời gian thực, phát hiện sớm tấn công ARP Spoofing với hiệu năng cao và an toàn bộ nhớ tuyệt đối.',
+    highlights: [
+      'Phân tích gói tin ARP thời gian thực với độ trễ cực thấp',
+      'Cảnh báo ngay khi phát hiện địa chỉ MAC giả mạo trong mạng LAN',
+      'Tối ưu bộ nhớ bằng Rust, không phụ thuộc runtime nặng',
+    ],
+    tags: ['Rust', 'Networking', 'ARP Security', 'CLI'],
+    url: 'https://github.com/Thuantran520',
+    lead: true,
+  },
+  {
+    kicker: 'WEB 3D · REACT + THREE.JS · 2026',
+    status: 'FEATURED',
+    title: 'Windows 98 3D Portfolio',
+    summary:
+      'Bàn làm việc 3D tương tác xoay 360° kèm màn hình CRT sống động chạy hệ điều hành Windows 98 thật trên trình duyệt.',
+    highlights: [
+      'Tích hợp Three.js / React Three Fiber với chế độ Ngày/Đêm & kính CRT 3D',
+      'Đầy đủ Terminal DOS, Explorer GitHub API, Báo Portfolio & 2 game 2D',
+    ],
+    tags: ['React 19', 'Three.js', 'R3F', '98.css'],
+    url: 'https://github.com/Thuantran520/win98-portfolio',
+  },
+  {
+    kicker: 'TỰ ĐỘNG HÓA · PYTHON · 2025',
+    status: 'SHIPPED',
+    title: 'Sync Schedule Tool',
+    summary:
+      'Tự động thu thập và đồng bộ lịch học từ cổng thông tin sinh viên NTTU và VUS, giảm thao tác kiểm tra thủ công mỗi tuần.',
+    highlights: [
+      'Tự động đăng nhập, bóc tách thời khóa biểu và xuất định dạng gọn gàng',
+      'Chạy định kỳ nhanh chóng qua CLI',
+    ],
+    tags: ['Python', 'Scraping', 'Automation'],
+    url: 'https://github.com/Thuantran520',
+  },
+  {
+    kicker: 'ỨNG DỤNG QUẢN LÝ · C# · 2025',
+    status: 'SHIPPED',
+    title: 'QuanLyKhachSan',
+    summary:
+      'Hệ thống quản lý đặt phòng, khách hàng và hóa đơn khách sạn xây dựng cùng đồng đội theo mô hình phân lớp rõ ràng.',
+    highlights: [
+      'Quản lý trạng thái phòng, check-in/check-out và thống kê doanh thu',
+      'Phát triển theo nhóm với quy trình Git bài bản',
+    ],
+    tags: ['C#', 'Desktop App', 'SQL'],
+    url: 'https://github.com/Thuantran520',
+  },
+  {
+    kicker: 'MOBILE · FLUTTER · 2025',
+    status: 'SHIPPED',
+    title: 'Android Student Planner',
+    summary:
+      'Ứng dụng lập kế hoạch học tập và quản lý deadline cho sinh viên với giao diện trực quan, dễ theo dõi tiến độ.',
+    highlights: [
+      'Nhắc lịch bài tập, chia môn học và theo dõi mục tiêu học kỳ',
+      'Giao diện mượt trên Android',
+    ],
+    tags: ['Flutter', 'Dart', 'Mobile'],
+    url: 'https://github.com/Thuantran520',
+  },
+];
+
+const SKILL_GROUPS = {
+  languages: [
+    { name: 'C++ (DSA & Competitive)', level: 88 },
+    { name: 'JavaScript / React', level: 85 },
+    { name: 'Python (Automation & CLI)', level: 84 },
+    { name: 'Rust (Systems & Networking)', level: 74 },
+    { name: 'C# & Flutter / Dart', level: 76 },
+  ],
+  focus: [
+    'Cấu trúc dữ liệu & Giải thuật (DSA)',
+    'Xây dựng công cụ CLI & Automation thực chiến',
+    'Phát triển Web tương tác (React, Vite, Three.js)',
+    'Quản trị hệ thống (System Admin) & Bảo mật mạng cơ bản',
+  ],
+};
+
+function GoogleLogo({ compact = false }) {
+  return (
+    <div className={`g98-logo ${compact ? 'compact' : ''}`}>
+      <span style={{ color: '#1a0dab' }}>G</span>
+      <span style={{ color: '#d93025' }}>o</span>
+      <span style={{ color: '#f9ab00' }}>o</span>
+      <span style={{ color: '#1a0dab' }}>g</span>
+      <span style={{ color: '#188038' }}>l</span>
+      <span style={{ color: '#d93025' }}>e</span>
+      <span style={{ color: '#1a0dab' }}>!</span>
+    </div>
+  );
+}
 
 export default function Browser() {
-  // 1. STATE QUẢN LÝ LỊCH SỬ TRÌNH DUYỆT (Giống như Stack/Array trong DSA)
-  const [history, setHistory] = useState(['about']); // Lịch sử duyệt web
-  const [currentIndex, setCurrentIndex] = useState(0); // Con trỏ đang đứng ở đâu
-  const [isLoading, setIsLoading] = useState(false); // Hiệu ứng load
+  const [history, setHistory] = useState(['about']);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [msgSubject, setMsgSubject] = useState('');
+  const [msgBody, setMsgBody] = useState('');
 
-  // Lấy ra tab hiện tại dựa vào con trỏ index
-  const activeTab = history[currentIndex]; 
-  
-  // Tự động sinh URL cho thanh Address dựa vào tab đang mở
-  const currentUrl = `https://minhthuan-portfolio.dev/${activeTab}`;
+  // Editable Address bar & Google 1998 Search state
+  const [addressInput, setAddressInput] = useState('https://minhthuan-chronicle.dev/about');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const timersRef = useRef([]);
 
-  // 2. CÁC HÀM XỬ LÝ LOGIC NÚT BẤM
-  const handleTabClick = (tabId, e) => {
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+    };
+  }, []);
+
+  const activeTab = history[currentIndex];
+
+  const getUrlForTab = (tab) =>
+    tab === 'google'
+      ? submittedQuery
+        ? `https://www.google.com/search?q=${encodeURIComponent(submittedQuery)}`
+        : 'https://www.google.com/'
+      : `https://minhthuan-chronicle.dev/${tab}`;
+
+  const navigateToTab = (tabId, e) => {
     if (e) e.preventDefault();
-    if (tabId === activeTab) return; // Nếu đang ở tab đó rồi thì không làm gì cả
-
-    // Khi bấm tab mới, cắt bỏ tương lai (nếu đang back về quá khứ) và thêm tab mới vào mảng
+    if (tabId === activeTab) return;
     const newHistory = history.slice(0, currentIndex + 1);
     newHistory.push(tabId);
-    
     setHistory(newHistory);
-    setCurrentIndex(newHistory.length - 1); // Dời con trỏ đến phần tử cuối cùng vừa thêm
+    setCurrentIndex(newHistory.length - 1);
+    setAddressInput(
+      tabId === 'google'
+        ? 'https://www.google.com/'
+        : `https://minhthuan-chronicle.dev/${tabId}`
+    );
   };
 
   const handleBack = () => {
-    // Nếu chưa lùi về tận cùng (index > 0) thì lùi con trỏ lại 1 bước
-    if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
+    if (currentIndex > 0) {
+      const nextIdx = currentIndex - 1;
+      setCurrentIndex(nextIdx);
+      setAddressInput(getUrlForTab(history[nextIdx]));
+    }
   };
 
   const handleForward = () => {
-    // Nếu chưa tiến đến tận cùng thì tăng con trỏ lên 1 bước
-    if (currentIndex < history.length - 1) setCurrentIndex(currentIndex + 1);
+    if (currentIndex < history.length - 1) {
+      const nextIdx = currentIndex + 1;
+      setCurrentIndex(nextIdx);
+      setAddressInput(getUrlForTab(history[nextIdx]));
+    }
   };
 
   const handleRefresh = () => {
-    if (isLoading) return; // Chặn spam click khi đang load dở
-    
+    if (isLoading) return;
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
     setIsLoading(true);
-    setProgress(15); // Bắt đầu ở 15%
+    setProgress(15);
 
-    // Giả lập tốc độ mạng thời "quay số" dial-up (tăng dần % lên)
-    setTimeout(() => setProgress(40), 200);
-    setTimeout(() => setProgress(75), 400);
-    setTimeout(() => {
-      setProgress(100); // Đầy bình
-      // Đợi thêm một nhịp nhỏ cho người dùng thấy đã đầy 100% rồi mới tắt loading
-      setTimeout(() => setIsLoading(false), 200); 
-    }, 600);
-}
+    timersRef.current.push(setTimeout(() => setProgress(45), 140));
+    timersRef.current.push(setTimeout(() => setProgress(80), 280));
+    timersRef.current.push(
+      setTimeout(() => {
+        setProgress(100);
+        timersRef.current.push(setTimeout(() => setIsLoading(false), 140));
+      }, 420)
+    );
+  };
+
+  const runGoogleSearch = async (rawQuery) => {
+    const q = rawQuery.trim();
+    if (!q) return;
+
+    setSearchQuery(q);
+    setSubmittedQuery(q);
+    if (activeTab !== 'google') {
+      const newHistory = history.slice(0, currentIndex + 1);
+      newHistory.push('google');
+      setHistory(newHistory);
+      setCurrentIndex(newHistory.length - 1);
+    }
+    setAddressInput(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
+    setIsSearching(true);
+
+    // 1. Match local portfolio projects & profile first
+    const ql = q.toLowerCase();
+    const localHits = FEATURED_PROJECTS.filter(
+      (p) =>
+        p.title.toLowerCase().includes(ql) ||
+        p.summary.toLowerCase().includes(ql) ||
+        p.tags.some((t) => t.toLowerCase().includes(ql))
+    ).map((p) => ({
+      title: `[Portfolio] ${p.title}`,
+      url: p.url,
+      snippet: p.summary,
+      isLocal: true,
+    }));
+
+    // 2. Fetch live web results via Wikipedia Search API (CORS-friendly, instant inside Win98 IE)
+    let webHits = [];
+    try {
+      const viRes = await fetch(
+        `https://vi.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+          q
+        )}&utf8=&format=json&origin=*&srlimit=6`
+      );
+      const viData = await viRes.json();
+      const rawList = viData?.query?.search || [];
+
+      if (rawList.length > 0) {
+        webHits = rawList.map((item) => ({
+          title: item.title,
+          url: `https://vi.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`,
+          snippet: item.snippet.replace(/<[^>]+>/g, ''),
+        }));
+      } else {
+        const enRes = await fetch(
+          `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+            q
+          )}&utf8=&format=json&origin=*&srlimit=6`
+        );
+        const enData = await enRes.json();
+        webHits = (enData?.query?.search || []).map((item) => ({
+          title: item.title,
+          url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`,
+          snippet: item.snippet.replace(/<[^>]+>/g, ''),
+        }));
+      }
+    } catch {
+      // Ignore network/CORS errors and show local results
+    }
+
+    setSearchResults([...localHits, ...webHits]);
+    setIsSearching(false);
+  };
+
+  const handleAddressSubmit = (e) => {
+    e.preventDefault();
+    const val = addressInput.trim();
+    const lower = val.toLowerCase();
+
+    if (lower.includes('minhthuan-chronicle.dev/projects') || lower === 'projects') {
+      navigateToTab('projects');
+    } else if (lower.includes('minhthuan-chronicle.dev/skills') || lower === 'skills') {
+      navigateToTab('skills');
+    } else if (lower.includes('minhthuan-chronicle.dev/contact') || lower === 'contact') {
+      navigateToTab('contact');
+    } else if (lower.includes('minhthuan-chronicle.dev/about') || lower === 'home' || lower === 'about') {
+      navigateToTab('about');
+    } else if (lower === 'google.com' || lower === 'https://www.google.com/' || lower === 'google') {
+      setSubmittedQuery('');
+      navigateToTab('google');
+    } else if (lower.startsWith('http://') || lower.startsWith('https://')) {
+      window.open(val, '_blank', 'noopener,noreferrer');
+    } else if (val) {
+      runGoogleSearch(val);
+    }
+  };
+
+  const handleCopyEmail = () => {
+    navigator.clipboard?.writeText('tranphanminhthuan2674@gmail.com');
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 1800);
+  };
+
+  const handleSendMail = (e) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(msgSubject || 'Liên hệ từ Win98 Portfolio');
+    const body = encodeURIComponent(msgBody || 'Chào Minh Thuận,');
+    window.open(
+      `mailto:tranphanminhthuan2674@gmail.com?subject=${subject}&body=${body}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
+  const leadProject = FEATURED_PROJECTS[0];
+  const secondaryProjects = FEATURED_PROJECTS.slice(1);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', backgroundColor: '#c0c0c0' }}>
-      
-      {/* --- HÀNG 1: TOOLBAR --- */}
-      <div style={{ display: 'flex', gap: '5px', padding: '2px 4px', borderBottom: '1px solid #808080' }}>
-        <button 
-          style={{ minWidth: '50px', padding: '2px' }} 
-          onClick={handleBack} 
-          disabled={currentIndex === 0} // Làm mờ nút nếu không thể Back được nữa
-        >
-          <span style={{ fontSize: '18px', display: 'block' }}>←</span> Back
+    <div className="ie-root">
+      {/* --- HÀNG 1: IE TOOLBAR --- */}
+      <div className="ie-toolbar">
+        <button type="button" className="ie-toolbar-btn" onClick={handleBack} disabled={currentIndex === 0}>
+          <span style={{ fontSize: '15px', display: 'block' }}>←</span> Back
         </button>
-        <button 
-          style={{ minWidth: '50px', padding: '2px' }} 
+        <button
+          type="button"
+          className="ie-toolbar-btn"
           onClick={handleForward}
-          disabled={currentIndex === history.length - 1} // Làm mờ nút nếu không thể Forward
+          disabled={currentIndex === history.length - 1}
         >
-          <span style={{ fontSize: '18px', display: 'block' }}>→</span> Forward
+          <span style={{ fontSize: '15px', display: 'block' }}>→</span> Forward
         </button>
-        <button style={{ minWidth: '50px', padding: '2px' }} onClick={handleRefresh}>
-          <span style={{ fontSize: '18px', display: 'block' }}>↺</span> Refresh
+        <button type="button" className="ie-toolbar-btn" onClick={handleRefresh}>
+          <span style={{ fontSize: '15px', display: 'block' }}>↺</span> Refresh
         </button>
-        <button style={{ minWidth: '50px', padding: '2px' }} onClick={() => handleTabClick('about')}>
-          <span style={{ fontSize: '18px', display: 'block' }}>⌂</span> Home
+        <button type="button" className="ie-toolbar-btn" onClick={() => navigateToTab('about')}>
+          <span style={{ fontSize: '15px', display: 'block' }}>⌂</span> Home
+        </button>
+        <button
+          type="button"
+          className="ie-toolbar-btn"
+          onClick={() => {
+            setSubmittedQuery('');
+            navigateToTab('google');
+          }}
+        >
+          <span style={{ fontSize: '15px', display: 'block' }}>🔍</span> Google
         </button>
       </div>
 
-      {/* --- HÀNG 2: THANH ĐỊA CHỈ --- */}
-      <div style={{ display: 'flex', alignItems: 'center', padding: '4px', borderBottom: '2px groove #fff' }}>
-        <span style={{ marginRight: '5px', color: '#000' }}>Address</span>
-        {/* URL giờ sẽ tự động nhảy theo currentUrl */}
-        <input type="text" value={currentUrl} readOnly style={{ flexGrow: 1, padding: '2px', backgroundColor: '#fff', border: '2px inset #dfdfdf', color: '#808080' }} />
-        <button onClick={handleRefresh} style={{ marginLeft: '4px', fontWeight: 'bold' }}>Go</button>
-      </div>
+      {/* --- HÀNG 2: THANH ĐỊA CHỈ (GÕ URL HOẶC TỪ KHÓA TÌM KIẾM GOOGLE) --- */}
+      <form className="ie-address-bar" onSubmit={handleAddressSubmit}>
+        <span style={{ color: '#000', fontWeight: 'bold' }}>Address</span>
+        <input
+          type="text"
+          value={addressInput}
+          onChange={(e) => setAddressInput(e.target.value)}
+          placeholder="Nhập URL hoặc từ khóa tìm kiếm Google..."
+          style={{
+            flexGrow: 1,
+            padding: '2px 5px',
+            backgroundColor: '#fff',
+            border: '2px inset #dfdfdf',
+            color: '#111',
+            fontFamily: '"IBM Plex Mono", monospace',
+            fontSize: '11px',
+          }}
+        />
+        <button type="submit" style={{ fontWeight: 'bold', minWidth: '42px' }}>
+          Go
+        </button>
+      </form>
 
-      {/* --- HÀNG 3: MENU TABS --- */}
-      <div style={{ padding: '5px 4px 0 4px' }}>
-        <menu role="tablist" className="multirows" style={{ display: 'flex', margin: 0 }}>
-            <li role="tab" aria-selected={activeTab === 'about'} onClick={(e) => handleTabClick('about', e)}>
-                <a href="#about">About me</a>
-            </li>
-            <li role="tab" aria-selected={activeTab === 'projects'} onClick={(e) => handleTabClick('projects', e)}>
-                <a href="#projects">My projects</a>
-            </li>
-            <li role="tab" aria-selected={activeTab === 'contact'} onClick={(e) => handleTabClick('contact', e)}>
-                <a href="#contact">Contact</a>
-            </li>
-        </menu>
-      </div>
-
-      {/* --- HÀNG 4: NỘI DUNG TRANG WEB --- */}
-      <div className="window" role="tabpanel" style={{ flexGrow: 1, margin: '0 4px 4px 4px', height: 0, overflowY: 'auto', backgroundColor: '#fff', color: '#000' }}>
-        <div className="window-body" style={{ padding: '15px' }}>
-
-          {isLoading ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '50px' }}>
-                <img src="https://win98icons.alexmeub.com/icons/png/world-1.png" alt="World" width="32" style={{ marginBottom: '10px' }} />
-                <p style={{ marginBottom: '10px' }}>Đang tải dữ liệu trang web...</p>
-                
-                {/* Đã đổi class thành className và truyền biến progress vào style width */}
-                <div className="progress-indicator segmented" style={{ width: '250px' }}>
-                    <span className="progress-indicator-bar" style={{ width: `${progress}%` }} />
-                </div>
+      {/* --- HÀNG 3: NỘI DUNG TRANG WEB --- */}
+      <div className="ie-viewport">
+        {isLoading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '70px' }}>
+            <img
+              src="https://win98icons.alexmeub.com/icons/png/world-1.png"
+              alt="World"
+              width="32"
+              style={{ marginBottom: '10px' }}
+            />
+            <p style={{ marginBottom: '10px', fontFamily: "'Lora', Georgia, serif" }}>
+              Đang kết nối máy chủ dial-up 56K...
+            </p>
+            <div className="progress-indicator segmented" style={{ width: '240px' }}>
+              <span className="progress-indicator-bar" style={{ width: `${progress}%` }} />
             </div>
-          ) : (
-            <>
-              {/* ================= NỘI DUNG TAB: ABOUT ME ================= */}
-              {activeTab === 'about' && (
-                <div>
-                  <h1 style={{ textAlign: 'center', color: '#000080', textDecoration: 'underline', fontFamily: '"Comic Sans MS", cursive, sans-serif' }}>
-                    <marquee scrollamount="5">Chào mừng đến với Homepage của Trần Phan Minh Thuận!</marquee>
-                  </h1>
-                  <img src={Myavatar} alt="Avatar" className="avatar-retro" />
-                  <h3 style={{ borderBottom: '1px solid #000080', marginTop: 0 }}>Về bản thân:</h3>
-                  <p>Tôi là sinh viên năm 3 chuyên ngành Software Engineering tại Đại học Nguyễn Tất Thành.</p>
-                  <p>Mục tiêu: Trở thành Dev thực chiến, tập trung build project thật, nói không với lý thuyết lan man.</p>
-                  <div style={{ clear: 'both' }}></div>
-                  <fieldset style={{ marginTop: '20px', padding: '10px' }}>
-                    <legend style={{ fontWeight: 'bold' }}>Tech Stack & Đam mê</legend>
-                    <ul style={{ lineHeight: '1.6' }}>
-                      <li><b>Ngôn ngữ:</b> C++, Python, JavaScript, Rust, Flutter.</li>
-                      <li><b>Lĩnh vực:</b> Web, System Admin, CLI Tools, Automation.</li>
-                      <li><b>Mảng cốt lõi:</b> Cấu trúc dữ liệu và giải thuật (DSA).</li>
-                    </ul>
-                  </fieldset>
+          </div>
+        ) : activeTab === 'google' ? (
+          /* ================= TRANG TÌM KIẾM GOOGLE 1998 ================= */
+          <div className="g98-page">
+            {!submittedQuery ? (
+              <div style={{ marginTop: '24px' }}>
+                <GoogleLogo />
+                <div style={{ textAlign: 'center', fontSize: '11px', color: '#666', marginBottom: '12px' }}>
+                  BETA! — Windows 98 Retro Search Engine
                 </div>
-              )}
+                <form
+                  className="g98-search-box"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    runGoogleSearch(searchQuery);
+                  }}
+                >
+                  <div style={{ fontSize: '13px', marginBottom: '8px' }}>
+                    Tìm kiếm web hoặc dự án của Minh Thuận:
+                  </div>
+                  <input
+                    type="text"
+                    className="g98-search-input"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Ví dụ: Rust, Windows 98, React, PC Shield..."
+                  />
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <button type="submit" style={{ fontWeight: 'bold' }}>
+                      Google Search
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const q = searchQuery.trim() || 'Windows 98';
+                        window.open(
+                          `https://www.google.com/search?q=${encodeURIComponent(q)}`,
+                          '_blank',
+                          'noopener,noreferrer'
+                        );
+                      }}
+                    >
+                      Mở trên Google.com ↗
+                    </button>
+                    <button type="button" onClick={() => navigateToTab('about')}>
+                      ← Quay lại Báo Portfolio
+                    </button>
+                  </div>
+                </form>
 
-              {/* ================= NỘI DUNG TAB: MY PROJECTS ================= */}
-              {activeTab === 'projects' && (
-                <div>
-                  <h2 style={{ color: '#000080', borderBottom: '2px solid #dfdfdf', paddingBottom: '5px' }}>Dự án thực chiến</h2>
-                  <p>Những project tôi đang build và phát triển:</p>
-                  <ul>
-                    <li style={{ marginBottom: '15px' }}><b>PC Shield (Rust)</b>: Tool giám sát mạng, phát hiện ARP Spoofing. Tối ưu hiệu năng và an toàn bộ nhớ.</li>
-                    <li style={{ marginBottom: '15px' }}><b>Sync Schedule Tool (Python)</b>: Tự động scrape dữ liệu lịch học từ portal NTTU và VUS.</li>
-                    <li style={{ marginBottom: '15px' }}><b>QuanLyKhachSan (C#)</b>: Hệ thống quản lý khách sạn, làm chung với partner.</li>
-                  </ul>
+                <div style={{ textAlign: 'center', fontSize: '11px', color: '#555', marginTop: '18px' }}>
+                  Gợi ý nhanh:{' '}
+                  {['PC Shield', 'Rust', 'Windows 98', 'React', 'Three.js'].map((kw) => (
+                    <button
+                      key={kw}
+                      type="button"
+                      onClick={() => runGoogleSearch(kw)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        boxShadow: 'none',
+                        color: '#0000cc',
+                        textDecoration: 'underline',
+                        cursor: 'pointer',
+                        minWidth: 'auto',
+                        padding: '0 6px',
+                      }}
+                    >
+                      {kw}
+                    </button>
+                  ))}
                 </div>
-              )}
+              </div>
+            ) : (
+              <div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                    paddingBottom: '12px',
+                    borderBottom: '1px solid #ccc',
+                  }}
+                >
+                  <div style={{ cursor: 'pointer' }} onClick={() => setSubmittedQuery('')}>
+                    <GoogleLogo compact />
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      runGoogleSearch(searchQuery);
+                    }}
+                    style={{ display: 'flex', gap: '6px', flexGrow: 1, minWidth: '220px' }}
+                  >
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      style={{ flexGrow: 1, padding: '4px 6px', background: '#fff' }}
+                    />
+                    <button type="submit" style={{ fontWeight: 'bold' }}>
+                      Search
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.open(
+                          `https://www.google.com/search?q=${encodeURIComponent(submittedQuery)}`,
+                          '_blank',
+                          'noopener,noreferrer'
+                        )
+                      }
+                    >
+                      Google.com ↗
+                    </button>
+                  </form>
+                </div>
 
-              {/* ================= NỘI DUNG TAB: CONTACT ================= */}
-              {activeTab === 'contact' && (
-                <div style={{ textAlign: 'center', marginTop: '30px' }}>
-                  <img src="https://win98icons.alexmeub.com/icons/png/envelope_closed-0.png" alt="Mail" width="64" />
-                  <h2 style={{ color: '#000080' }}>Liên hệ với tôi</h2>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center', marginTop: '20px' }}>
-                    <button style={{ width: '200px', fontWeight: 'bold' }} onClick={() => window.open('https://github.com/Thuantran520', '_blank')} target="_blank" rel="noopener noreferrer">My GitHub</button>
-                    <button style={{ width: '200px', fontWeight: 'bold' }} onClick={() => window.open('mailto:tranphanminhthuan2674@gmail.com', '_blank')} target="_blank" rel="noopener noreferrer">Gửi Email</button>
+                <div style={{ fontSize: '12px', color: '#444', margin: '10px 0' }}>
+                  {isSearching
+                    ? `Đang tìm kiếm "${submittedQuery}"...`
+                    : `Tìm thấy ${searchResults.length} kết quả cho "${submittedQuery}"`}
+                </div>
+
+                {!isSearching && searchResults.length === 0 && (
+                  <div style={{ padding: '14px', background: '#f5f5f5', border: '1px solid #ddd' }}>
+                    Không có kết quả nội bộ cho &ldquo;{submittedQuery}&rdquo;. Bạn có thể bấm nút{' '}
+                    <b>Google.com ↗</b> phía trên để mở trực tiếp trang tìm kiếm Google thật!
+                  </div>
+                )}
+
+                {!isSearching &&
+                  searchResults.map((res, idx) => (
+                    <div key={`${res.url}-${idx}`} className="g98-result">
+                      <div
+                        className="g98-result-title"
+                        onClick={() => window.open(res.url, '_blank', 'noopener,noreferrer')}
+                      >
+                        {res.title}
+                      </div>
+                      <div className="g98-result-url">{res.url}</div>
+                      <p className="g98-result-snippet">{res.snippet}</p>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          /* ================= TỜ BÁO PORTFOLIO ================= */
+          <article className="news-paper">
+            <div className="news-meta-bar">
+              <span>VOL. 01 · NO. 98</span>
+              <span>TP. HỒ CHÍ MINH, VIỆT NAM</span>
+              <span>ẤN BẢN: SOFTWARE ENGINEERING</span>
+              <span>GIÁ: OPEN SOURCE</span>
+            </div>
+
+            <header className="news-masthead">
+              <h1>The Minh Thuan Chronicle</h1>
+              <p className="news-tagline">
+                &ldquo;Thực chiến từng dòng code — Từ hệ thống cấp thấp đến trải nghiệm Web 3D&rdquo;
+              </p>
+            </header>
+
+            <nav className="news-nav" aria-label="Newspaper sections">
+              {SECTIONS.map((sec) => (
+                <button
+                  key={sec.id}
+                  type="button"
+                  className={`news-nav-btn ${activeTab === sec.id ? 'active' : ''}`}
+                  onClick={(e) => navigateToTab(sec.id, e)}
+                >
+                  {sec.label}
+                </button>
+              ))}
+            </nav>
+
+            {/* ================= TRANG NHẤT: ABOUT ME ================= */}
+            {activeTab === 'about' && (
+              <section>
+                <div className="news-kicker">TIN NỔI BẬT · HỒ SƠ KỸ SƯ PHẦN MỀM</div>
+                <h2 className="news-headline">
+                  Sinh Viên Software Engineering Đam Mê Build Sản Phẩm Thực Chiến
+                </h2>
+                <p className="news-deck">
+                  Trần Phan Minh Thuận — Sinh viên năm 3 Đại học Nguyễn Tất Thành, tập trung vào giải quyết bài toán thực tế bằng C++, Python, Rust và React thay vì lý thuyết suông.
+                </p>
+
+                <div className="news-columns">
+                  <div>
+                    <figure className="news-figure">
+                      <img src={Myavatar} alt="Trần Phan Minh Thuận" />
+                      <figcaption className="news-figcaption">
+                        Ảnh 1: Trần Phan Minh Thuận — Rê chuột vào ảnh để xem bản màu gốc.
+                      </figcaption>
+                    </figure>
+
+                    <p className="news-p news-dropcap">
+                      Tôi là sinh viên năm 3 chuyên ngành Software Engineering tại Đại học Nguyễn Tất Thành. Thay vì chỉ dừng lại ở bài tập trên lớp, tôi luôn chọn cách tự tay xây dựng những công cụ chạy thật: từ tool bảo mật mạng viết bằng Rust, script tự động hóa lịch học bằng Python cho đến không gian máy tính Windows 98 3D bạn đang tương tác.
+                    </p>
+                    <p className="news-p">
+                      Nền tảng cốt lõi tôi rèn luyện mỗi ngày là Cấu trúc dữ liệu &amp; Giải thuật (DSA), kết hợp tư duy hệ thống (System Admin, CLI Tools) để tạo ra phần mềm gọn nhẹ, tối ưu và có giá trị sử dụng cao.
+                    </p>
+                  </div>
+
+                  <div className="news-col-divider">
+                    <div className="news-box">
+                      <h3 className="news-box-title">Hồ Sơ Tóm Tắt (Fact Sheet)</h3>
+                      <ul className="news-fact-list">
+                        <li><b>Họ tên:</b> Trần Phan Minh Thuận</li>
+                        <li><b>Trường:</b> ĐH Nguyễn Tất Thành (Năm 3)</li>
+                        <li><b>Chuyên ngành:</b> Software Engineering</li>
+                        <li><b>Thế mạnh:</b> DSA, CLI, Automation, Web</li>
+                        <li><b>Ngôn ngữ:</b> C++, Python, JS, Rust, C#</li>
+                        <li><b>GitHub:</b> @Thuantran520</li>
+                      </ul>
+                    </div>
+
+                    <blockquote className="news-quote">
+                      &ldquo;Nói không với lý thuyết lan man — mỗi dòng code phải tạo ra sản phẩm chạy thật.&rdquo;
+                    </blockquote>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <button
+                        type="button"
+                        className="news-action-btn"
+                        onClick={(e) => navigateToTab('projects', e)}
+                      >
+                        → Đọc tiếp: Các Dự Án Thực Chiến
+                      </button>
+                      <button
+                        type="button"
+                        className="news-action-btn outline"
+                        onClick={(e) => navigateToTab('skills', e)}
+                      >
+                        → Xem Bảng Chỉ Số Kỹ Năng
+                      </button>
+                      <button
+                        type="button"
+                        className="news-action-btn outline"
+                        onClick={(e) => navigateToTab('google', e)}
+                      >
+                        → Mở Tìm Kiếm Google 1998
+                      </button>
+                    </div>
                   </div>
                 </div>
-              )}
-            </>
-          )}
+              </section>
+            )}
 
-        </div>
+            {/* ================= CHUYÊN MỤC: FEATURED PROJECTS ================= */}
+            {activeTab === 'projects' && (
+              <section>
+                <div className="news-kicker">CHUYÊN ĐỀ ĐẶC BIỆT · SẢN PHẨM ĐÃ XÂY DỰNG</div>
+                <h2 className="news-headline">Bản Tin Các Dự Án Thực Chiến</h2>
+                <p className="news-deck">
+                  Tuyển chọn các dự án tiêu biểu từ lập trình hệ thống, tự động hóa đến giao diện Web 3D. (Mở thư mục My Projects.folder ngoài Desktop để xem toàn bộ repo trực tiếp từ GitHub API.)
+                </p>
+
+                {/* Bài đinh (Lead Story) */}
+                <div className="news-lead-story">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <div className="news-kicker" style={{ margin: 0 }}>{leadProject.kicker}</div>
+                    <span className="news-stamp">{leadProject.status}</span>
+                  </div>
+                  <h3 style={{ marginTop: '6px', fontSize: '18px' }}>{leadProject.title}</h3>
+                  <p className="news-p">{leadProject.summary}</p>
+                  <ul className="news-highlights">
+                    {leadProject.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                    <div className="news-tags">
+                      {leadProject.tags.map((t) => (
+                        <span key={t} className="news-tag">{t}</span>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="news-action-btn"
+                      onClick={() => window.open(leadProject.url, '_blank', 'noopener,noreferrer')}
+                    >
+                      Xem trên GitHub ↗
+                    </button>
+                  </div>
+                </div>
+
+                {/* Các bài phụ chia 2 cột */}
+                <div className="news-story-grid">
+                  {secondaryProjects.map((proj) => (
+                    <div key={proj.title} className="news-story-card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                        <div className="news-kicker" style={{ margin: 0 }}>{proj.kicker}</div>
+                        <span className="news-stamp">{proj.status}</span>
+                      </div>
+                      <h3 style={{ marginTop: '5px' }}>{proj.title}</h3>
+                      <p className="news-p">{proj.summary}</p>
+                      <ul className="news-highlights">
+                        {proj.highlights.map((h) => (
+                          <li key={h}>{h}</li>
+                        ))}
+                      </ul>
+                      <div className="news-tags">
+                        {proj.tags.map((t) => (
+                          <span key={t} className="news-tag">{t}</span>
+                        ))}
+                      </div>
+                      <div style={{ marginTop: '8px' }}>
+                        <button
+                          type="button"
+                          className="news-action-btn outline"
+                          onClick={() => window.open(proj.url, '_blank', 'noopener,noreferrer')}
+                        >
+                          Mã nguồn ↗
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* ================= CHUYÊN MỤC: SKILLS & STACK ================= */}
+            {activeTab === 'skills' && (
+              <section>
+                <div className="news-kicker">CHỈ SỐ KỸ THUẬT · BẢNG XẾP HẠNG CÔNG NGHỆ</div>
+                <h2 className="news-headline">Năng Lực Kỹ Thuật &amp; Hệ Sinh Thái</h2>
+                <p className="news-deck">
+                  Kết hợp tư duy thuật toán nền tảng với khả năng triển khai đa nền tảng từ CLI, Desktop đến Web 3D.
+                </p>
+
+                <div className="news-columns">
+                  <div>
+                    <div className="news-box">
+                      <h3 className="news-box-title">Ngôn Ngữ &amp; Framework</h3>
+                      {SKILL_GROUPS.languages.map((sk) => (
+                        <div key={sk.name} className="news-skill-row">
+                          <div className="news-skill-label">
+                            <span>{sk.name}</span>
+                            <span>{sk.level}%</span>
+                          </div>
+                          <div className="news-skill-bar">
+                            <div className="news-skill-fill" style={{ width: `${sk.level}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="news-col-divider">
+                    <h3 style={{ margin: '0 0 8px', fontSize: '15px', textTransform: 'uppercase' }}>
+                      Định Hướng Chuyên Sâu
+                    </h3>
+                    <ul style={{ paddingLeft: '18px', margin: '0 0 12px', fontSize: '12.5px' }}>
+                      {SKILL_GROUPS.focus.map((item) => (
+                        <li key={item} style={{ marginBottom: '6px' }}>{item}</li>
+                      ))}
+                    </ul>
+                    <blockquote className="news-quote">
+                      &ldquo;Học nhanh qua việc build thật, đo lường bằng sản phẩm chạy được.&rdquo;
+                    </blockquote>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* ================= CHUYÊN MỤC: CLASSIFIEDS (CONTACT) ================= */}
+            {activeTab === 'contact' && (
+              <section>
+                <div className="news-kicker">RAO VẶT &amp; HỘP THƯ TÒA SOẠN · CONTACT</div>
+                <h2 className="news-headline">Liên Hệ Hợp Tác &amp; Tuyển Dụng</h2>
+                <p className="news-deck">
+                  Sẵn sàng kết nối cho cơ hội thực tập, dự án freelance hoặc trao đổi kỹ thuật về hệ thống &amp; lập trình.
+                </p>
+
+                <div className="news-columns">
+                  <div className="news-classifieds">
+                    <h3 className="news-box-title">Kênh Liên Lạc Trực Tiếp</h3>
+                    <p className="news-p">
+                      <b>Email:</b> tranphanminhthuan2674@gmail.com
+                    </p>
+                    <p className="news-p">
+                      <b>GitHub:</b> github.com/Thuantran520
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
+                      <button
+                        type="button"
+                        className="news-action-btn"
+                        onClick={() => window.open('https://github.com/Thuantran520', '_blank', 'noopener,noreferrer')}
+                      >
+                        Mở GitHub ↗
+                      </button>
+                      <button type="button" className="news-action-btn outline" onClick={handleCopyEmail}>
+                        {copiedEmail ? '✓ Đã copy Email!' : 'Copy Email'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="news-col-divider">
+                    <h3 style={{ margin: '0 0 8px', fontSize: '14px', textTransform: 'uppercase' }}>
+                      Gửi Thư Nhanh
+                    </h3>
+                    <form onSubmit={handleSendMail} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <input
+                        type="text"
+                        placeholder="Tiêu đề (vd: Cơ hội thực tập / Hợp tác)"
+                        value={msgSubject}
+                        onChange={(e) => setMsgSubject(e.target.value)}
+                        style={{ padding: '4px 6px', background: '#fff' }}
+                      />
+                      <textarea
+                        rows={4}
+                        placeholder="Nội dung lời nhắn gửi Minh Thuận..."
+                        value={msgBody}
+                        onChange={(e) => setMsgBody(e.target.value)}
+                        style={{ padding: '4px 6px', background: '#fff', resize: 'vertical' }}
+                      />
+                      <button type="submit" className="news-action-btn">
+                        ✉ Mở ứng dụng Mail để gửi
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* Mục Ghi Công / Credits */}
+                <div className="news-box" style={{ marginTop: '16px', marginBottom: 0 }}>
+                  <h3 className="news-box-title">Lời Cảm Ơn &amp; Ghi Công (3D Credits)</h3>
+                  <p className="news-p" style={{ marginBottom: '6px' }}>
+                    Chân thành cảm ơn các tác giả mô hình 3D đã góp phần tạo nên không gian bàn làm việc Windows 98 này:
+                  </p>
+                  <div className="news-tags">
+                    <span className="news-tag">★ Ren Viro Store</span>
+                    <span className="news-tag">★ Matthew Grant Johnson</span>
+                    <span className="news-tag">★ Arrangemonk</span>
+                    <span className="news-tag">★ Voidy Entertainment</span>
+                    <span className="news-tag">★ dark_igorek</span>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <footer className="news-footer">
+              <span>© 1998–2026 THE MINH THUAN CHRONICLE</span>
+              <span>3D CREDITS: REN VIRO STORE · MATTHEW GRANT JOHNSON · ARRANGEMONK · VOIDY ENTERTAINMENT · DARK_IGOREK</span>
+            </footer>
+          </article>
+        )}
       </div>
-      
     </div>
   );
 }

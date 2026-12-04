@@ -1,86 +1,309 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import WindowApp from './WindowApp';
 import Taskbar from './Taskbar';
 import './Desktop.css';
 
-export default function Desktop() {
-  // THÊM MỚI: Biến đếm Z-Index cao nhất hiện tại
-  const [topZIndex, setTopZIndex] = useState(1);
+const WALLPAPERS = [
+  {
+    name: 'Win98 Teal',
+    style: { backgroundColor: '#008080' },
+  },
+  {
+    name: 'Clouds 98',
+    style: {
+      background: 'linear-gradient(180deg, #4b89c8 0%, #86b7e3 55%, #d9eaf7 100%)',
+    },
+  },
+  {
+    name: 'Matrix Grid',
+    style: {
+      backgroundColor: '#07140d',
+      backgroundImage:
+        'linear-gradient(rgba(34,197,94,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(34,197,94,0.12) 1px, transparent 1px)',
+      backgroundSize: '28px 28px',
+    },
+  },
+  {
+    name: 'Midnight Slate',
+    style: {
+      background: 'linear-gradient(135deg, #1b263b 0%, #0d1b2a 100%)',
+    },
+  },
+];
 
-  // THÊM MỚI: Bổ sung thuộc tính zIndex: 1 vào các app
+export default function Desktop({ onPowerOff }) {
+  const [isStartMenuOpen, setIsStartMenuOpen] = useState(false);
+  const [wallpaperIdx, setWallpaperIdx] = useState(0);
+  const [contextMenu, setContextMenu] = useState(null); // { x, y } | null
+  const [showSystemInfo, setShowSystemInfo] = useState(false);
+
   const [apps, setApps] = useState([
-    { id: 'terminal', title: 'Terminal.exe', icon: 'console_prompt-0.png', isOpen: true, isMinimized: false, zIndex: 1 },
-    { id: 'projects', title: 'My Projects.folder', icon: 'directory_open_file_mydocs-4.png', isOpen: true, isMinimized: true, zIndex: 0 },
-    { id: 'browser', title: 'Internet Explorer', icon: 'msie1-0.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
-    { id: 'game', title: 'Flappy Bird.exe', icon: 'joystick-0.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 }
+    { id: 'terminal', title: 'Terminal.exe', icon: '/icons/terminal.png', isOpen: true, isMinimized: false, isMaximized: false, zIndex: 2 },
+    { id: 'projects', title: 'My Projects.folder', icon: '/icons/projects.png', isOpen: true, isMinimized: true, isMaximized: false, zIndex: 1 },
+    { id: 'browser', title: 'Internet Explorer', icon: '/icons/browser.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
+    { id: 'contact', title: 'Contact.exe', icon: '/icons/mail.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
+    { id: 'minesweeper', title: 'Minesweeper.exe', icon: '/icons/minesweeper.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
+    { id: 'wordle', title: 'Wordle.exe', icon: '/icons/wordle.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
+    { id: 'snake', title: 'Snake.exe', icon: '/icons/snake.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
+    { id: 'chess', title: 'Chess.exe', icon: '/icons/chess.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
   ]);
 
-  // THÊM MỚI: Hàm "Rút giấy lên trên cùng"
+  const activeAppId = useMemo(() => {
+    const visible = apps.filter((a) => a.isOpen && !a.isMinimized);
+    if (visible.length === 0) return null;
+    return visible.reduce((top, cur) => (cur.zIndex > top.zIndex ? cur : top), visible[0]).id;
+  }, [apps]);
+
+  const getNextZ = (list) => Math.max(0, ...list.map((a) => a.zIndex)) + 1;
+
   const bringToFront = (id) => {
-    setTopZIndex(topZIndex + 1); // Tăng kỷ lục Z-Index lên 1
-    setApps(apps.map(app => 
-      app.id === id ? { ...app, zIndex: topZIndex + 1 } : app
-    ));
+    setIsStartMenuOpen(false);
+    setContextMenu(null);
+    setApps((prev) => {
+      const nextZ = getNextZ(prev);
+      return prev.map((app) => (app.id === id ? { ...app, zIndex: nextZ } : app));
+    });
   };
 
-  const toggleMinimize = (id) => {
-    setTopZIndex(topZIndex + 1); // THÊM MỚI: Khi bấm dưới Taskbar cũng phải đẩy nó lên trên cùng
-    setApps(apps.map(app => 
-      app.id === id ? { ...app, isMinimized: !app.isMinimized, zIndex: topZIndex + 1 } : app
-    ));
+  const handleTaskbarClick = (id) => {
+    setIsStartMenuOpen(false);
+    setContextMenu(null);
+    setApps((prev) => {
+      const target = prev.find((a) => a.id === id);
+      if (!target) return prev;
+      const visible = prev.filter((a) => a.isOpen && !a.isMinimized);
+      const topId = visible.length
+        ? visible.reduce((t, c) => (c.zIndex > t.zIndex ? c : t), visible[0]).id
+        : null;
+      const nextZ = getNextZ(prev);
+
+      if (target.isMinimized || topId !== id) {
+        return prev.map((app) =>
+          app.id === id ? { ...app, isMinimized: false, zIndex: nextZ } : app
+        );
+      }
+      return prev.map((app) => (app.id === id ? { ...app, isMinimized: true } : app));
+    });
+  };
+
+  const minimizeApp = (id) => {
+    setApps((prev) => prev.map((app) => (app.id === id ? { ...app, isMinimized: true } : app)));
   };
 
   const closeApp = (id) => {
-    setApps(apps.map(app => app.id === id ? { ...app, isOpen: false } : app));
+    setApps((prev) =>
+      prev.map((app) =>
+        app.id === id ? { ...app, isOpen: false, isMinimized: false, isMaximized: false } : app
+      )
+    );
   };
 
   const toggleMaximize = (id) => {
-    setTopZIndex(topZIndex + 1);
-    setApps(apps.map(app =>
-        app.id === id ? { ...app, isMaximized: !app.isMaximized, zIndex: topZIndex + 1 } : app
-    ));
+    setApps((prev) => {
+      const nextZ = getNextZ(prev);
+      return prev.map((app) =>
+        app.id === id ? { ...app, isMaximized: !app.isMaximized, zIndex: nextZ } : app
+      );
+    });
   };
-  
+
   const openApp = (id) => {
-    setTopZIndex(topZIndex + 1);
-    setApps(apps.map(app => 
-      app.id === id ? { ...app, isOpen: true, isMinimized: false, zIndex: topZIndex + 1 } : app
-    ));
+    setIsStartMenuOpen(false);
+    setContextMenu(null);
+    setApps((prev) => {
+      const nextZ = getNextZ(prev);
+      return prev.map((app) =>
+        app.id === id ? { ...app, isOpen: true, isMinimized: false, zIndex: nextZ } : app
+      );
+    });
   };
+
+  const minimizeAll = () => {
+    setIsStartMenuOpen(false);
+    setContextMenu(null);
+    setApps((prev) => prev.map((app) => ({ ...app, isMinimized: true })));
+  };
+
+  const handleDesktopContextMenu = (e) => {
+    // Only open desktop context menu when right-clicking the desktop background itself
+    if (e.target !== e.currentTarget) return;
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    const scaleX = e.currentTarget.clientWidth / rect.width || 1;
+    const scaleY = e.currentTarget.clientHeight / rect.height || 1;
+    const x = Math.min(e.currentTarget.clientWidth - 185, Math.max(10, (e.clientX - rect.left) * scaleX));
+    const y = Math.min(e.currentTarget.clientHeight - 190, Math.max(10, (e.clientY - rect.top) * scaleY));
+    setIsStartMenuOpen(false);
+    setContextMenu({ x, y });
+  };
+
+  const currentWallpaper = WALLPAPERS[wallpaperIdx];
+
   return (
-    <div style={{ backgroundColor: '#008080', height: '100vh', width: '100vw', position: 'relative', overflow: 'hidden' }}>
-      
-      {/* =============== KHU VỰC DESKTOP ICONS =============== */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '15px', padding: '15px', width: 'fit-content' }}>
-        {apps.map(app => (
-          <div 
-            key={app.id} 
+    <div
+      style={{
+        ...currentWallpaper.style,
+        height: '100%',
+        width: '100%',
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+      onContextMenu={handleDesktopContextMenu}
+      onMouseDown={() => {
+        if (isStartMenuOpen) setIsStartMenuOpen(false);
+        if (contextMenu) setContextMenu(null);
+      }}
+    >
+      {/* =============== KHU VỰC DESKTOP ICONS (Tự động xếp 2 cột gọn gàng) =============== */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          flexWrap: 'wrap',
+          alignContent: 'flex-start',
+          gap: '12px 10px',
+          padding: '18px 20px',
+          maxHeight: 'calc(100% - 46px)',
+          width: 'fit-content',
+        }}
+      >
+        {apps.map((app) => (
+          <div
+            key={app.id}
             className="desktop-icon"
-            tabIndex="0" // Cho phép thẻ div nhận sự kiện focus (hiện viền đứt khúc)
-            onDoubleClick={() => openApp(app.id)} // BẤM ĐÚP CHUỘT ĐỂ MỞ APP
+            tabIndex="0"
+            onDoubleClick={() => openApp(app.id)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') openApp(app.id);
+            }}
           >
-            <img src={`https://win98icons.alexmeub.com/icons/png/${app.icon}`} alt={app.title} />
+            <img src={app.icon} alt={app.title} style={{ imageRendering: 'pixelated' }} />
             <span>{app.title}</span>
           </div>
         ))}
       </div>
-      {/* ===================================================== */}
+
+      {/* RIGHT-CLICK DESKTOP CONTEXT MENU */}
+      {contextMenu && (
+        <div
+          className="window"
+          style={{
+            position: 'absolute',
+            left: `${contextMenu.x}px`,
+            top: `${contextMenu.y}px`,
+            width: '180px',
+            zIndex: 10050,
+            padding: '2px',
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          <div className="window-body start-menu-items">
+            <button
+              type="button"
+              className="menu-item"
+              onClick={() => {
+                setWallpaperIdx((i) => (i + 1) % WALLPAPERS.length);
+                setContextMenu(null);
+              }}
+            >
+              Đổi hình nền ({currentWallpaper.name})
+            </button>
+            <button type="button" className="menu-item" onClick={() => openApp('browser')}>
+              Mở Báo Portfolio (IE)
+            </button>
+            <button type="button" className="menu-item" onClick={() => openApp('terminal')}>
+              Mở Terminal.exe
+            </button>
+            <button type="button" className="menu-item" onClick={minimizeAll}>
+              Thu nhỏ tất cả cửa sổ
+            </button>
+            <hr style={{ width: '100%', margin: '2px 0' }} />
+            <button
+              type="button"
+              className="menu-item"
+              onClick={() => {
+                setShowSystemInfo(true);
+                setContextMenu(null);
+              }}
+            >
+              System Properties...
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* CLASSIC WIN98 SYSTEM PROPERTIES DIALOG */}
+      {showSystemInfo && (
+        <div
+          className="window win98-window-shell"
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '340px',
+            height: 'auto',
+            zIndex: 10060,
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          <div className="title-bar">
+            <div className="title-bar-text">System Properties — Windows 98</div>
+            <div className="title-bar-controls">
+              <button type="button" aria-label="Close" onClick={() => setShowSystemInfo(false)} />
+            </div>
+          </div>
+          <div className="window-body" style={{ padding: '12px', fontSize: '12px' }}>
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: '10px' }}>
+              <img src="https://win98icons.alexmeub.com/icons/png/computer_explorer-4.png" alt="PC" width="40" />
+              <div>
+                <b>Microsoft Windows 98 SE (3D Web Edition)</b>
+                <div style={{ color: '#444', marginTop: '2px' }}>Registered to: Trần Phan Minh Thuận</div>
+              </div>
+            </div>
+            <fieldset style={{ padding: '8px', marginBottom: '10px' }}>
+              <legend>System Specs</legend>
+              <div>• Engine: React 19 + Three.js / R3F</div>
+              <div>• Wallpaper: {currentWallpaper.name}</div>
+              <div>• Apps Installed: {apps.length}</div>
+            </fieldset>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="button" onClick={() => setShowSystemInfo(false)}>
+                OK
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* RENDER CÁC CỬA SỔ APP */}
-      {apps.map(app => (
-        app.isOpen && (
-          <WindowApp 
-            key={app.id} appData={app} 
-            onMinimize={() => toggleMinimize(app.id)} 
-            onMaximize={() => toggleMaximize(app.id)}
-            onClose={() => closeApp(app.id)}
-            onFocus={() => bringToFront(app.id)}
-          />
-        )
-      ))}
+      {apps.map(
+        (app) =>
+          app.isOpen && (
+            <WindowApp
+              key={app.id}
+              appData={app}
+              isActive={activeAppId === app.id}
+              onMinimize={() => minimizeApp(app.id)}
+              onMaximize={() => toggleMaximize(app.id)}
+              onClose={() => closeApp(app.id)}
+              onFocus={() => bringToFront(app.id)}
+              onOpenApp={openApp}
+            />
+          )
+      )}
 
       {/* THANH TASKBAR */}
-      <Taskbar apps={apps} onToggleApp={toggleMinimize} onOpenApp={openApp} />
+      <Taskbar
+        apps={apps}
+        activeAppId={activeAppId}
+        isMenuOpen={isStartMenuOpen}
+        setIsMenuOpen={setIsStartMenuOpen}
+        onToggleApp={handleTaskbarClick}
+        onOpenApp={openApp}
+        onShowDesktop={minimizeAll}
+        onPowerOff={onPowerOff}
+      />
     </div>
   );
 }

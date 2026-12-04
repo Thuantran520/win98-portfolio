@@ -1,104 +1,197 @@
-// src/components/Terminal.jsx
 import { useState, useRef, useEffect } from 'react';
 
-export default function Terminal({ closeApp }) {
-  // 1. State lưu lịch sử các dòng lệnh
+export default function Terminal({ closeApp, onOpenApp }) {
+  const nextIdRef = useRef(10);
+  const inputRef = useRef(null);
+  const scrollContainerRef = useRef(null);
+
   const [history, setHistory] = useState([
     { id: 0, text: 'Microsoft(R) Windows DOS' },
     { id: 1, text: '(C)Copyright Microsoft Corp 1981-1998.' },
-    { id: 2, text: 'Gõ "help" để xem danh sách lệnh.' },
+    { id: 2, text: 'Gõ "help" để xem danh sách lệnh (hỗ trợ phím ↑ / ↓).' },
   ]);
-  
-  // 2. State lưu chữ người dùng đang gõ
+
   const [input, setInput] = useState('');
-  
-  // Tham chiếu để tự động cuộn xuống đáy khi có dòng mới
-  const endOfTerminalRef = useRef(null);
+  const [cmdHistory, setCmdHistory] = useState([]);
+  const [cmdIndex, setCmdIndex] = useState(-1);
+
+  // Scroll ONLY the terminal container directly (never use scrollIntoView inside 3D CSS <Html>)
   useEffect(() => {
-    endOfTerminalRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+    }
   }, [history]);
 
-  // 3. Hàm xử lý khi bấm Enter
+  const makeLine = (text) => ({ id: nextIdRef.current++, text });
+
   const handleKeyDown = async (e) => {
-    if (e.key === 'Enter') {
-      const cmd = input.trim().toLowerCase();
-
-      if (cmd === 'clear') {
-        setHistory([]);
-        setInput('');
-        return;
-      }
-
-      if (cmd === 'exit') {
-        closeApp();
-        return;
-      }
-
-      const newHistory = [...history, { id: Date.now(), text: `C:\\Windows\\System32> ${input}` }];
-
-      if (cmd === 'help') {
-        const output = 'Các lệnh hỗ trợ:\n > whoami\n > skills\n > projects\n > clear\n > exit\n';
-        output.split('\n').forEach((line, index) => newHistory.push({ id: Date.now() + index + 1, text: line }));
-      } else if (cmd === 'whoami') {
-        const output = 'Trần Phan Minh Thuận - Software Engineering Student. Đam mê build project thực chiến, không thích lý thuyết suông.';
-        newHistory.push({ id: Date.now() + 1, text: output });
-      } else if (cmd === 'skills') {
-        const output = '> Ngôn ngữ: C++, Python, JavaScript, Rust\n> Công nghệ: Flutter, React\n> Chuyên môn: DSA, CLI tools, Automation, System Admin';
-        output.split('\n').forEach((line, index) => newHistory.push({ id: Date.now() + index + 1, text: line }));
-      } else if (cmd === 'projects') {
-        // Fetch GitHub repos for the user's profile and display names
-        try {
-          const res = await fetch('https://api.github.com/users/Thuantran520/repos?per_page=100&sort=updated');
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const repos = await res.json();
-          if (Array.isArray(repos) && repos.length > 0) {
-            repos.forEach((r, i) => {
-              const nameLine = `${i + 1}. ${r.name} - ${r.description || ''}`.trim();
-              newHistory.push({ id: Date.now() + i + 1, text: nameLine });
-              newHistory.push({ id: Date.now() + i + 1000, text: `   ${r.html_url}` });
-            });
-          } else {
-            newHistory.push({ id: Date.now() + 1, text: 'Không tìm thấy project nào.' });
-          }
-        } catch {
-          newHistory.push({ id: Date.now() + 1, text: 'Không thể tải dự án từ GitHub.' });
-        }
-      } else if (cmd !== '') {
-        newHistory.push({ id: Date.now() + 1, text: `'${cmd}' is not recognized as an internal or external command.` });
-      }
-
-      setHistory(newHistory);
-      setInput('');
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (cmdHistory.length === 0) return;
+      const nextIdx = cmdIndex === -1 ? cmdHistory.length - 1 : Math.max(0, cmdIndex - 1);
+      setCmdIndex(nextIdx);
+      setInput(cmdHistory[nextIdx]);
+      return;
     }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (cmdIndex === -1) return;
+      if (cmdIndex >= cmdHistory.length - 1) {
+        setCmdIndex(-1);
+        setInput('');
+      } else {
+        const nextIdx = cmdIndex + 1;
+        setCmdIndex(nextIdx);
+        setInput(cmdHistory[nextIdx]);
+      }
+      return;
+    }
+
+    if (e.key !== 'Enter') return;
+
+    const raw = input.trim();
+    const cmd = raw.toLowerCase();
+
+    if (raw) {
+      setCmdHistory((prev) => [...prev, raw]);
+    }
+    setCmdIndex(-1);
+
+    if (cmd === 'clear' || cmd === 'cls') {
+      setHistory([]);
+      setInput('');
+      return;
+    }
+
+    if (cmd === 'exit') {
+      closeApp();
+      return;
+    }
+
+    const lines = [makeLine(`C:\\Windows\\System32> ${input}`)];
+
+    if (cmd === 'help') {
+      [
+        'Các lệnh hỗ trợ:',
+        ' > whoami        - Thông tin cá nhân',
+        ' > neofetch      - Thông số hệ thống & hồ sơ',
+        ' > skills        - Kỹ năng & công nghệ',
+        ' > projects      - Tải danh sách repo từ GitHub',
+        ' > open <app>    - Mở app (browser | projects | minesweeper | wordle | snake | chess)',
+        ' > credits       - Ghi công các tác giả mô hình 3D',
+        ' > clear / cls   - Xóa màn hình',
+        ' > exit          - Đóng Terminal',
+      ].forEach((t) => lines.push(makeLine(t)));
+    } else if (cmd === 'whoami') {
+      lines.push(
+        makeLine(
+          'Trần Phan Minh Thuận - Software Engineering Student. Đam mê build project thực chiến, không thích lý thuyết suông.'
+        )
+      );
+    } else if (cmd === 'neofetch') {
+      [
+        '  ____  __  __ _____   thuan@win98-portfolio',
+        ' |  _ \\|  \\/  |_   _|  ---------------------',
+        ' | |_) | |\\/| | | |    OS: Windows 98 SE (3D Web)',
+        ' |  __/| |  | | | |    Role: Software Engineering',
+        ' |_|   |_|  |_| |_|    Stack: C++, Python, JS, Rust, React, Flutter',
+        '                       GitHub: github.com/Thuantran520',
+      ].forEach((t) => lines.push(makeLine(t)));
+    } else if (cmd === 'skills') {
+      [
+        '> Ngôn ngữ: C++, Python, JavaScript, Rust',
+        '> Công nghệ: Flutter, React, Three.js',
+        '> Chuyên môn: DSA, CLI tools, Automation, System Admin',
+      ].forEach((t) => lines.push(makeLine(t)));
+    } else if (cmd === 'credits') {
+      [
+        '=== 3D ASSETS CREDITS ===',
+        'Cảm ơn các tác giả đã chia sẻ mô hình 3D:',
+        ' * Ren Viro Store',
+        ' * Matthew Grant Johnson',
+        ' * Arrangemonk',
+        ' * Voidy Entertainment',
+        ' * dark_igorek',
+      ].forEach((t) => lines.push(makeLine(t)));
+    } else if (cmd.startsWith('open ')) {
+      const target = cmd.slice(5).trim();
+      const map = { browser: 'browser', ie: 'browser', projects: 'projects', contact: 'contact', mail: 'contact', minesweeper: 'minesweeper', mine: 'minesweeper', wordle: 'wordle', snake: 'snake', chess: 'chess' };
+      if (map[target] && onOpenApp) {
+        onOpenApp(map[target]);
+        lines.push(makeLine(`Đang mở ${target}...`));
+      } else {
+        lines.push(makeLine(`Không tìm thấy app '${target}'. Thử: open browser | open projects | open contact | open minesweeper | open wordle | open snake | open chess`));
+      }
+    } else if (cmd === 'projects') {
+      try {
+        const res = await fetch('https://api.github.com/users/Thuantran520/repos?per_page=100&sort=updated');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const repos = await res.json();
+        if (Array.isArray(repos) && repos.length > 0) {
+          repos.forEach((r, i) => {
+            const nameLine = `${i + 1}. ${r.name}${r.description ? ` - ${r.description}` : ''}`;
+            lines.push(makeLine(nameLine));
+            lines.push(makeLine(`   ${r.html_url}`));
+          });
+        } else {
+          lines.push(makeLine('Không tìm thấy project nào.'));
+        }
+      } catch {
+        lines.push(makeLine('Không thể tải dự án từ GitHub.'));
+      }
+    } else if (cmd !== '') {
+      lines.push(makeLine(`'${cmd}' is not recognized as an internal or external command.`));
+    }
+
+    setHistory((prev) => [...prev, ...lines]);
+    setInput('');
   };
 
   return (
-    <div style={{ padding: '5px', height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column' }} onClick={() => document.getElementById('term-input').focus()}>
-      {/* In lịch sử ra màn hình */}
-      {history.map(line => (
-        <div key={line.id} style={{ whiteSpace: 'pre-wrap' }}>{line.text}</div>
+    <div
+      ref={scrollContainerRef}
+      style={{
+        padding: '6px 8px',
+        height: '100%',
+        overflowY: 'auto',
+        display: 'flex',
+        flexDirection: 'column',
+        fontFamily: '"Courier New", Consolas, monospace',
+        lineHeight: 1.45,
+      }}
+      onClick={() => inputRef.current?.focus({ preventScroll: true })}
+    >
+      {history.map((line) => (
+        <div key={line.id} style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+          {line.text}
+        </div>
       ))}
-      
-      {/* Dòng gõ lệnh hiện tại */}
+
       <div style={{ display: 'flex', alignItems: 'center' }}>
         <span>C:\Windows\System32&gt;&nbsp;</span>
-        <input 
-          id="term-input"
-          type="text" 
+        <input
+          ref={inputRef}
+          type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          
-          autoFocus
           autoComplete="off"
           spellCheck="false"
-          style={{ 
-            flexGrow: 1, background: 'transparent', border: 'none', color: '#0f0', 
-            outline: 'none', fontFamily: 'monospace', fontSize: 'inherit', boxShadow: 'none', padding: 0, margin: 0
-          }} 
+          style={{
+            flexGrow: 1,
+            background: 'transparent',
+            border: 'none',
+            color: '#0f0',
+            outline: 'none',
+            fontFamily: 'inherit',
+            fontSize: 'inherit',
+            boxShadow: 'none',
+            padding: 0,
+            margin: 0,
+          }}
         />
       </div>
-      <div ref={endOfTerminalRef} />
     </div>
   );
 }
