@@ -47,14 +47,24 @@ const DEFAULT_CONFIG = {
   lampLight: 3.4,
   crtGlow: 2.2,
   exposure: 1.02,
+  photo2X: 1615,
+  photo2Z: 640,
+  photo2RotY: 0,
+  photo2Scale: 0.64,
+  photo1X: 1750,
+  photo1Z: 625,
+  photo1RotY: -0.2,
+  photo1Scale: 0.62,
 };
 
-function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
+function DeskModel({ isNight, onToggleNight, chairRotY, config, onLoaded }) {
   const { scene } = useGLTF('/models/desk_set.glb');
   const lampMaterialsRef = useRef([]);
   const lampEmissiveRef = useRef(0);
   const chairPivotRef = useRef(null);
   const chairSpinOffsetRef = useRef(0);
+  const photo1PivotRef = useRef(null);
+  const photo2PivotRef = useRef(null);
 
   useEffect(() => {
     const lampMats = [];
@@ -103,8 +113,8 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
     lampMaterialsRef.current = lampMats;
     onLoaded?.('desk');
 
-    // Helper: wrap a node in a pivot centered on its own XZ bounding box so it rotates cleanly in place
-    const wrapPivot = (nodeName) => {
+    // Helper: wrap a node in a pivot centered on its own XZ bounding box (and optional Y base)
+    const wrapPivot = (nodeName, baseY = 0) => {
       const node = scene.getObjectByName(nodeName);
       if (!node || !node.parent) return null;
       if (node.parent.name === `${nodeName}__pivot`) return node.parent;
@@ -117,9 +127,10 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
 
       const pivot = new THREE.Group();
       pivot.name = `${nodeName}__pivot`;
-      pivot.position.set(localCenter.x, 0, localCenter.z);
+      pivot.position.set(localCenter.x, baseY, localCenter.z);
       node.parent.add(pivot);
       node.position.x -= localCenter.x;
+      node.position.y -= baseY;
       node.position.z -= localCenter.z;
       pivot.add(node);
       return pivot;
@@ -144,22 +155,35 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
       book2Pivot.userData.arranged = true;
     }
 
-    // 3. Move both personal photo frames right next to the warm Edison desk lamp (between CRT & Lamp)
-    const photo2Pivot = wrapPivot('Photography_Type2'); // tall portrait frame (left of pair)
-    const photo1Pivot = wrapPivot('Photography_Type1'); // landscape frame (right of pair, beside lamp)
-    if (photo2Pivot && !photo2Pivot.userData.arranged) {
-      photo2Pivot.position.x = 1585; // world x ≈ +0.297m (clear of CRT right edge)
-      photo2Pivot.position.z = 610;  // world z ≈ -0.224m
-      photo2Pivot.rotation.y = -0.22; // gently angled toward viewer & lamp
-      photo2Pivot.userData.arranged = true;
-    }
-    if (photo1Pivot && !photo1Pivot.userData.arranged) {
-      photo1Pivot.position.x = 1745; // world x ≈ +0.457m (right beside lamp base at 1891mm)
-      photo1Pivot.position.z = 645;  // world z ≈ -0.189m
-      photo1Pivot.rotation.y = -0.34;
-      photo1Pivot.userData.arranged = true;
-    }
+    // 3. Re-pivot both personal photo frames at tabletop height (y = 816mm) so scaling stays flush on the desk
+    photo2PivotRef.current = wrapPivot('Photography_Type2', 816);
+    photo1PivotRef.current = wrapPivot('Photography_Type1', 816);
   }, [scene, onLoaded]);
+
+  // Live-update photo frame transforms from config sliders
+  useEffect(() => {
+    if (photo2PivotRef.current) {
+      photo2PivotRef.current.position.x = config.photo2X;
+      photo2PivotRef.current.position.z = config.photo2Z;
+      photo2PivotRef.current.rotation.y = config.photo2RotY;
+      photo2PivotRef.current.scale.setScalar(config.photo2Scale);
+    }
+    if (photo1PivotRef.current) {
+      photo1PivotRef.current.position.x = config.photo1X;
+      photo1PivotRef.current.position.z = config.photo1Z;
+      photo1PivotRef.current.rotation.y = config.photo1RotY;
+      photo1PivotRef.current.scale.setScalar(config.photo1Scale);
+    }
+  }, [
+    config.photo1X,
+    config.photo1Z,
+    config.photo1RotY,
+    config.photo1Scale,
+    config.photo2X,
+    config.photo2Z,
+    config.photo2RotY,
+    config.photo2Scale,
+  ]);
 
   // Smooth damped swivel for Office Chair + smooth radiating bulb glow
   useFrame((_, delta) => {
@@ -1461,6 +1485,7 @@ export default function Scene3D({ onSwitchTo2D }) {
             isNight={isNight}
             onToggleNight={toggleNightWithWave}
             chairRotY={config.chairRotY}
+            config={config}
             onLoaded={markModelLoaded}
           />
         </Suspense>
