@@ -598,7 +598,11 @@ export default function Browser() {
                         <img
                           src={avatarIdx === 0 ? avatarCasual : avatarId}
                           alt="Trần Phan Minh Thuận"
-                          style={avatarIdx === 1 ? { objectPosition: 'center 15%' } : undefined}
+                          style={
+                            avatarIdx === 1
+                              ? { objectFit: 'contain', backgroundColor: '#fff', objectPosition: 'center center' }
+                              : { objectPosition: 'center 62%' }
+                          }
                         />
                       </div>
                       <figcaption className="news-figcaption">
