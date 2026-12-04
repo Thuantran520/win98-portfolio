@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import WindowApp from './WindowApp';
 import Taskbar from './Taskbar';
+import { playUiClick } from '../utils/retroSound';
 import './Desktop.css';
 
 const WALLPAPERS = [
@@ -109,6 +110,7 @@ export default function Desktop({ onPowerOff }) {
   };
 
   const openApp = (id) => {
+    playUiClick();
     setIsStartMenuOpen(false);
     setContextMenu(null);
     setApps((prev) => {

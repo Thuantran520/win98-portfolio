@@ -179,3 +179,25 @@ body, html {
   border-color: #000080; 
   box-shadow: 2px 2px 5px rgba(0,0,0,0.5);
 }
+
+/* Mobile Responsive refinements for 2D Fullscreen Win98 OS */
+@media (max-width: 768px) {
+  .desktop-icon {
+    width: 68px;
+    padding: 3px;
+  }
+
+  .desktop-icon img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .desktop-icon span {
+    font-size: 11px;
+  }
+
+  .win98-rnd-smooth {
+    max-width: calc(100vw - 8px);
+    max-height: calc(100vh - 36px);
+  }
+}

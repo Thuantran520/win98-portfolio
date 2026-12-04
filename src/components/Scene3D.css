@@ -553,3 +553,49 @@
 .calibrator-actions button:hover {
   background: #008080;
 }
+
+
+/* Mobile-only bottom quick bar */
+.mobile-quick-bar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hud-overlay {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 4px;
+  }
+
+  .hud-badge {
+    font-size: 10px;
+    padding: 3px 7px;
+  }
+
+  .hud-badge.sub {
+    font-size: 9px;
+  }
+
+  .hud-controls {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .hud-btn {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+
+  .mobile-quick-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+}

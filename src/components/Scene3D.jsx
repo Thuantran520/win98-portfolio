@@ -4,6 +4,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Html, Lightformer, OrbitControls, useGLTF, useProgress } from '@react-three/drei';
 import Desktop from './Desktop';
 import LaptopMusicPlayer from './LaptopMusicPlayer';
+import {
+  isSfxEnabled,
+  playChairSpin,
+  playLampSwitch,
+  playPcPowerOff,
+  playPcPowerOn,
+  playUiClick,
+  setSfxEnabled,
+} from '../utils/retroSound';
 import './Scene3D.css';
 
 // Default calibrated placement based on exact GLB world bounding boxes:
@@ -235,6 +244,7 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, on
       onToggleNight();
     } else if (name.includes('Chair')) {
       chairSpinOffsetRef.current += Math.PI / 4; // Swivel chair 45° on click!
+      playChairSpin();
     } else if (hasPhoto2) {
       onFocusPhoto?.('photo2');
     } else if (hasPhoto1) {
@@ -723,10 +733,12 @@ function ComputerWithOS({ config, isFocused, onFocusScreen, powerOn, onTogglePow
 
     const timers = [];
     if (powerOn) {
+      playPcPowerOn();
       timers.push(setTimeout(() => setBootPhase('warming'), 0));
       timers.push(setTimeout(() => setBootPhase('bios'), 420));
       timers.push(setTimeout(() => setBootPhase('on'), 1950));
     } else {
+      playPcPowerOff();
       timers.push(setTimeout(() => setBootPhase('shutting'), 0));
       timers.push(setTimeout(() => setBootPhase('off'), 480));
     }
@@ -900,7 +912,7 @@ function ComputerWithOS({ config, isFocused, onFocusScreen, powerOn, onTogglePow
   );
 }
 
-function CameraRig({ focusTarget, config }) {
+function CameraRig({ focusTarget, config, isPortrait }) {
   const { camera } = useThree();
   const controlsRef = useRef();
   const desiredPos = useMemo(() => new THREE.Vector3(), []);
@@ -949,12 +961,15 @@ function CameraRig({ focusTarget, config }) {
     }
   }, [focusTarget]);
 
+  // Scale zoom distance slightly further on narrow portrait mobile screens so CRT/Laptop/Painting fit cleanly
+  const mobileZoomMult = isPortrait ? 1.48 : 1.0;
+
   useFrame((_, delta) => {
     const d = Math.min(delta, 0.05);
 
     if (focusTarget === 'crt') {
       desiredTarget.copy(crtWorldPos);
-      desiredPos.copy(crtWorldPos).addScaledVector(crtForward, config.focusDist);
+      desiredPos.copy(crtWorldPos).addScaledVector(crtForward, config.focusDist * mobileZoomMult);
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
         controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-6.5 * d));
@@ -964,7 +979,7 @@ function CameraRig({ focusTarget, config }) {
       }
     } else if (focusTarget === 'laptop') {
       desiredTarget.copy(laptopWorldPos);
-      desiredPos.copy(laptopWorldPos).addScaledVector(laptopForward, 0.34);
+      desiredPos.copy(laptopWorldPos).addScaledVector(laptopForward, 0.34 * mobileZoomMult);
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
         controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-6.5 * d));
@@ -974,7 +989,7 @@ function CameraRig({ focusTarget, config }) {
       }
     } else if (focusTarget === 'painting') {
       const fwdAngle = config.paintingRotY + Math.PI / 2;
-      const zoomDist = 0.66 * config.paintingScale;
+      const zoomDist = 0.66 * config.paintingScale * mobileZoomMult;
       desiredTarget.set(config.paintingX, config.paintingY, config.paintingZ);
       desiredPos.set(
         config.paintingX + Math.sin(fwdAngle) * zoomDist,
@@ -992,11 +1007,12 @@ function CameraRig({ focusTarget, config }) {
       const px = -1.288 + config.photo2X * 0.001;
       const pz = -0.834 + config.photo2Z * 0.001;
       const py = 0.816 + 0.095 * config.photo2Scale;
+      const dist = 0.22 * mobileZoomMult;
       desiredTarget.set(px, py, pz);
       desiredPos.set(
-        px + Math.sin(config.photo2RotY) * 0.22,
+        px + Math.sin(config.photo2RotY) * dist,
         py + 0.015,
-        pz + Math.cos(config.photo2RotY) * 0.22
+        pz + Math.cos(config.photo2RotY) * dist
       );
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
@@ -1009,11 +1025,12 @@ function CameraRig({ focusTarget, config }) {
       const px = -1.288 + config.photo1X * 0.001;
       const pz = -0.834 + config.photo1Z * 0.001;
       const py = 0.816 + 0.068 * config.photo1Scale;
+      const dist = 0.21 * mobileZoomMult;
       desiredTarget.set(px, py, pz);
       desiredPos.set(
-        px + Math.sin(config.photo1RotY) * 0.21,
+        px + Math.sin(config.photo1RotY) * dist,
         py + 0.02,
-        pz + Math.cos(config.photo1RotY) * 0.21
+        pz + Math.cos(config.photo1RotY) * dist
       );
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
@@ -1023,7 +1040,11 @@ function CameraRig({ focusTarget, config }) {
         camera.lookAt(desiredTarget);
       }
     } else if (transitioningRef.current) {
-      desiredPos.set(1.35, 1.95, 2.85);
+      if (isPortrait) {
+        desiredPos.set(1.85, 2.35, 4.35);
+      } else {
+        desiredPos.set(1.35, 1.95, 2.85);
+      }
       desiredTarget.set(0.1, 0.92, 0.0);
       camera.position.lerp(desiredPos, 1 - Math.exp(-5 * d));
       if (controlsRef.current) {
@@ -1554,7 +1575,26 @@ export default function Scene3D({ onSwitchTo2D }) {
   const [powerOn, setPowerOn] = useState(false);
   const [loadedModels, setLoadedModels] = useState(() => new Set());
   const [lampWave, setLampWave] = useState(null);
+  const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
+  const [isPortrait, setIsPortrait] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 || window.innerHeight > window.innerWidth : false
+  );
   const config = DEFAULT_CONFIG;
+
+  useEffect(() => {
+    const onResize = () => {
+      setIsPortrait(window.innerWidth <= 768 || window.innerHeight > window.innerWidth);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const toggleSfx = () => {
+    const next = !sfxOn;
+    setSfxOn(next);
+    setSfxEnabled(next);
+    if (next) playUiClick();
+  };
 
   const markModelLoaded = useMemo(
     () => (name) => {
@@ -1571,6 +1611,7 @@ export default function Scene3D({ onSwitchTo2D }) {
   const toggleNightWithWave = () => {
     setIsNight((prev) => {
       const next = !prev;
+      playLampSwitch(next);
       setLampWave({ key: Date.now(), toNight: next });
       return next;
     });
@@ -1595,6 +1636,7 @@ export default function Scene3D({ onSwitchTo2D }) {
       setFocusTarget(null);
       return;
     }
+    playUiClick();
     setFocusTarget((cur) => (cur === targetId ? null : targetId));
   };
 
@@ -1650,13 +1692,54 @@ export default function Scene3D({ onSwitchTo2D }) {
           </button>
           <button
             type="button"
+            className={`hud-btn ${sfxOn ? '' : 'active'}`}
+            onClick={toggleSfx}
+            title="Bật / Tắt âm thanh hiệu ứng retro"
+          >
+            {sfxOn ? 'SFX: ON' : 'SFX: OFF'}
+          </button>
+          <button
+            type="button"
             className="hud-btn"
-            onClick={onSwitchTo2D}
+            onClick={() => {
+              playUiClick();
+              onSwitchTo2D();
+            }}
             title="Mở Win98 OS toàn màn hình 2D"
           >
             2D FULL
           </button>
         </div>
+      </div>
+
+      {/* Mobile-only quick touch bar (hidden on desktop) */}
+      <div
+        className="mobile-quick-bar"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {focusTarget && (
+          <button
+            type="button"
+            className="hud-btn active"
+            onClick={() => {
+              playUiClick();
+              setFocusTarget(null);
+            }}
+          >
+            ← 360°
+          </button>
+        )}
+        <button
+          type="button"
+          className="hud-btn"
+          onClick={() => {
+            playUiClick();
+            onSwitchTo2D();
+          }}
+        >
+          Mở Win98 2D Toàn Màn Hình
+        </button>
       </div>
 
       {/* --- 3D Canvas (performance-tuned: dpr <= 1.5, 1024 shadows, baked ContactShadows) --- */}
@@ -1665,7 +1748,12 @@ export default function Scene3D({ onSwitchTo2D }) {
         dpr={[1, 1.5]}
         eventSource={rootRef}
         eventPrefix="client"
-        camera={{ position: [1.35, 1.95, 2.85], fov: 36, near: 0.05, far: 45 }}
+        camera={{
+          position: isPortrait ? [1.85, 2.35, 4.35] : [1.35, 1.95, 2.85],
+          fov: isPortrait ? 42 : 36,
+          near: 0.05,
+          far: 45,
+        }}
         gl={{
           antialias: true,
           alpha: true,
@@ -1749,7 +1837,7 @@ export default function Scene3D({ onSwitchTo2D }) {
           />
         )}
 
-        <CameraRig focusTarget={focusTarget} config={config} />
+        <CameraRig focusTarget={focusTarget} config={config} isPortrait={isPortrait} />
       </Canvas>
     </div>
   );
