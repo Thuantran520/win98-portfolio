@@ -168,33 +168,174 @@
   padding-left: 18px;
 }
 
-/* Vintage halftone portrait figure */
+/* Vintage warm 90s film Polaroid portrait (NO dead grayscale!) */
 .news-figure {
-  margin: 0 0 12px;
-  border: 1px solid #1c1917;
-  padding: 4px;
-  background: #ebe4d4;
+  position: relative;
+  margin: 4px 0 14px;
+  border: 1px solid #c7bda8;
+  padding: 7px 7px 9px;
+  background: #fdfbf5;
+  box-shadow: 2px 3px 0 rgba(28, 25, 23, 0.22);
+  transform: rotate(-0.8deg);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.news-figure::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(1.5deg);
+  width: 58px;
+  height: 14px;
+  background: rgba(235, 222, 188, 0.78);
+  border: 1px solid rgba(120, 104, 72, 0.25);
+  z-index: 2;
+}
+
+.news-figure:hover {
+  transform: rotate(0deg);
+  box-shadow: 3px 5px 0 rgba(28, 25, 23, 0.28);
+}
+
+.news-photo-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #292524;
+  background: #e7dfd0;
+}
+
+.news-photo-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 58%, rgba(62, 42, 24, 0.24) 100%);
+  transition: opacity 0.3s ease;
+}
+
+.news-figure:hover .news-photo-wrap::after {
+  opacity: 0.35;
 }
 
 .news-figure img {
   display: block;
   width: 100%;
-  max-height: 210px;
+  height: 225px;
   object-fit: cover;
-  filter: grayscale(100%) contrast(1.12);
-  transition: filter 0.35s ease;
+  object-position: center 22%;
+  filter: sepia(15%) saturate(0.88) contrast(0.95) brightness(1.02) blur(0.25px);
+  transition: filter 0.35s ease, transform 0.35s ease;
 }
 
 .news-figure:hover img {
-  filter: grayscale(0%) contrast(1.03);
+  filter: sepia(3%) saturate(1.03) contrast(1.02) brightness(1.02) blur(0px);
+  transform: scale(1.02);
 }
 
 .news-figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 10.5px;
   font-style: italic;
   color: #44403c;
-  padding-top: 5px;
+  padding-top: 6px;
   line-height: 1.35;
+}
+
+.news-photo-switch {
+  font-family: 'IBM Plex Mono', monospace;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  background: #ece5d5;
+  color: #1c1917;
+  border: 1px solid #1c1917;
+  box-shadow: none;
+  padding: 1px 6px;
+  min-width: auto;
+  min-height: auto;
+  cursor: pointer;
+}
+
+.news-photo-switch:hover {
+  background: #1c1917;
+  color: #f4efe1;
+}
+
+/* 3-Pillar Focus Strip */
+.about-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px 0;
+  border-top: 2px solid #1c1917;
+  border-bottom: 1px solid #a8a29e;
+}
+
+.about-pillar-card {
+  background: #ece5d5;
+  border: 1px solid #1c1917;
+  padding: 8px 10px;
+}
+
+.about-pillar-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #7c2d12;
+  letter-spacing: 0.8px;
+}
+
+.about-pillar-title {
+  margin: 2px 0 4px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #111;
+}
+
+.about-pillar-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #292524;
+}
+
+/* Off-duty hobbies & certs bottom strip */
+.about-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.about-hobby-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.about-hobby-item {
+  border-left: 3px solid #1c1917;
+  padding: 4px 8px;
+  background: #f0eadc;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.about-cert-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px dashed #78716c;
+  background: #f7f3e8;
+  margin-bottom: 6px;
+  font-size: 11.5px;
 }
 
 /* Classic editorial drop cap */

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import Myavatar from '../assets/avatar2.jpg';
+import avatarCasual from '../assets/avatar-casual.jpg';
+import avatarId from '../assets/avatar-id.jpg';
 import './Browser.css';
 
 const SECTIONS = [
@@ -118,6 +119,7 @@ export default function Browser() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [msgSubject, setMsgSubject] = useState('');
   const [msgBody, setMsgBody] = useState('');
+  const [avatarIdx, setAvatarIdx] = useState(0);
 
   // Editable Address bar & Google 1998 Search state
   const [addressInput, setAddressInput] = useState('https://minhthuan-chronicle.dev/about');
@@ -581,28 +583,45 @@ export default function Browser() {
             {/* ================= TRANG NHẤT: ABOUT ME ================= */}
             {activeTab === 'about' && (
               <section>
-                <div className="news-kicker">TIN NỔI BẬT · HỒ SƠ KỸ SƯ PHẦN MỀM</div>
+                <div className="news-kicker">TRANG NHẤT · CHÂN DUNG KỸ SƯ PHẦN MỀM</div>
                 <h2 className="news-headline">
-                  Sinh Viên Software Engineering Đam Mê Build Sản Phẩm Thực Chiến
+                  Minh Thuận — Xây Dựng Hệ Thống Backend, Tự Động Hóa &amp; Ứng Dụng AI
                 </h2>
                 <p className="news-deck">
-                  Trần Phan Minh Thuận — Sinh viên năm 3 Đại học Nguyễn Tất Thành, tập trung vào giải quyết bài toán thực tế bằng C++, Python, Rust và React thay vì lý thuyết suông.
+                  Sinh viên năm 3 Software Engineering tại ĐH Nguyễn Tất Thành — thích biến những bài toán đời thực thành hệ thống Backend gọn nhẹ, tool Automation thông minh và các ứng dụng tích hợp AI.
                 </p>
 
                 <div className="news-columns">
                   <div>
                     <figure className="news-figure">
-                      <img src={Myavatar} alt="Trần Phan Minh Thuận" />
+                      <div className="news-photo-wrap">
+                        <img
+                          src={avatarIdx === 0 ? avatarCasual : avatarId}
+                          alt="Trần Phan Minh Thuận"
+                          style={avatarIdx === 1 ? { objectPosition: 'center 15%' } : undefined}
+                        />
+                      </div>
                       <figcaption className="news-figcaption">
-                        Ảnh 1: Trần Phan Minh Thuận — Rê chuột vào ảnh để xem bản màu gốc.
+                        <span>
+                          {avatarIdx === 0
+                            ? 'Ảnh 1/2: Minh Thuận · Film 90s (rê chuột để làm nét)'
+                            : 'Ảnh 2/2: Chân dung hồ sơ · Minh Thuận'}
+                        </span>
+                        <button
+                          type="button"
+                          className="news-photo-switch"
+                          onClick={() => setAvatarIdx((i) => (i === 0 ? 1 : 0))}
+                        >
+                          Đổi ảnh ↻
+                        </button>
                       </figcaption>
                     </figure>
 
                     <p className="news-p news-dropcap">
-                      Tôi là sinh viên năm 3 chuyên ngành Software Engineering tại Đại học Nguyễn Tất Thành. Thay vì chỉ dừng lại ở bài tập trên lớp, tôi luôn chọn cách tự tay xây dựng những công cụ chạy thật: từ tool bảo mật mạng viết bằng Rust, script tự động hóa lịch học bằng Python cho đến không gian máy tính Windows 98 3D bạn đang tương tác.
+                      Chào bạn, mình là <b>Minh Thuận</b> (Trần Phan Minh Thuận). Mình đặc biệt hứng thú với mảng <b>Backend, Automation và AI</b> — nơi mỗi dòng code đều giải quyết trực tiếp một vấn đề thực tế: từ việc viết tool tự động hóa quy trình lặp lại, xây dựng dịch vụ backend ổn định cho đến ứng dụng AI để làm sản phẩm thông minh hơn.
                     </p>
                     <p className="news-p">
-                      Nền tảng cốt lõi tôi rèn luyện mỗi ngày là Cấu trúc dữ liệu &amp; Giải thuật (DSA), kết hợp tư duy hệ thống (System Admin, CLI Tools) để tạo ra phần mềm gọn nhẹ, tối ưu và có giá trị sử dụng cao.
+                      Thay vì học lý thuyết suông, mình chọn cách tự tay build các dự án chạy thật để hiểu sâu bản chất hệ thống. Ngoài những giờ ngồi trước màn hình, mình thích chơi game giải trí, nghịch các ý tưởng side-project mới và cuối tuần đi câu cá để xả stress — vừa thư giãn vừa rèn sự kiên nhẫn giống hệt lúc truy tìm một con bug khó.
                     </p>
                   </div>
 
@@ -610,17 +629,18 @@ export default function Browser() {
                     <div className="news-box">
                       <h3 className="news-box-title">Hồ Sơ Tóm Tắt (Fact Sheet)</h3>
                       <ul className="news-fact-list">
-                        <li><b>Họ tên:</b> Trần Phan Minh Thuận</li>
+                        <li><b>Tên:</b> Minh Thuận (Trần Phan Minh Thuận)</li>
                         <li><b>Trường:</b> ĐH Nguyễn Tất Thành (Năm 3)</li>
                         <li><b>Chuyên ngành:</b> Software Engineering</li>
-                        <li><b>Thế mạnh:</b> DSA, CLI, Automation, Web</li>
-                        <li><b>Ngôn ngữ:</b> C++, Python, JS, Rust, C#</li>
+                        <li><b>Định hướng:</b> Backend · Automation · AI</li>
+                        <li><b>Ngôn ngữ:</b> Python, C++, JS, Rust, C#</li>
+                        <li><b>Chứng chỉ:</b> MOS · Google Certificate</li>
                         <li><b>GitHub:</b> @Thuantran520</li>
                       </ul>
                     </div>
 
                     <blockquote className="news-quote">
-                      &ldquo;Nói không với lý thuyết lan man — mỗi dòng code phải tạo ra sản phẩm chạy thật.&rdquo;
+                      &ldquo;Code để giải quyết việc thật — tự động hóa mọi thứ có thể và không ngừng học hỏi cùng AI.&rdquo;
                     </blockquote>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -645,6 +665,70 @@ export default function Browser() {
                       >
                         → Mở Tìm Kiếm Google 1998
                       </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3 Trụ Cột Định Hướng */}
+                <div className="about-pillars">
+                  <div className="about-pillar-card">
+                    <div className="about-pillar-num">01 · CORE</div>
+                    <h3 className="about-pillar-title">Backend</h3>
+                    <p className="about-pillar-desc">
+                      Thiết kế API, xử lý logic nghiệp vụ, tối ưu cơ sở dữ liệu và cấu trúc hệ thống gọn gàng, dễ mở rộng.
+                    </p>
+                  </div>
+                  <div className="about-pillar-card">
+                    <div className="about-pillar-num">02 · TOOLS</div>
+                    <h3 className="about-pillar-title">Automation</h3>
+                    <p className="about-pillar-desc">
+                      Viết script &amp; CLI tool bằng Python/Rust để tự động hóa tác vụ lặp lại, tiết kiệm thời gian và giảm sai sót.
+                    </p>
+                  </div>
+                  <div className="about-pillar-card">
+                    <div className="about-pillar-num">03 · NEXT</div>
+                    <h3 className="about-pillar-title">AI &amp; Ứng Dụng</h3>
+                    <p className="about-pillar-desc">
+                      Khai thác mô hình AI và workflow thông minh vào sản phẩm thực tế, nâng cao trải nghiệm và tốc độ làm việc.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Góc Đời Thường + Chứng Chỉ */}
+                <div className="about-bottom-grid">
+                  <div>
+                    <h3 className="news-box-title">Ngoài Giờ Code (Off-Duty)</h3>
+                    <div className="about-hobby-list">
+                      <div className="about-hobby-item">
+                        <b>Chơi Game:</b> Giải trí sau giờ học &amp; tìm cảm hứng từ cơ chế gameplay cổ điển lẫn hiện đại.
+                      </div>
+                      <div className="about-hobby-item">
+                        <b>Code Dự Án Thực Tế:</b> Thích tự nghĩ ra công cụ nhỏ phục vụ nhu cầu hằng ngày rồi biến nó thành sản phẩm hoàn chỉnh.
+                      </div>
+                      <div className="about-hobby-item">
+                        <b>Đi Câu Cá:</b> Cách nạp lại năng lượng cuối tuần và rèn tính bình tĩnh, kiên nhẫn khi đối mặt với bài toán khó.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="news-box-title">Chứng Chỉ Đã Đạt</h3>
+                    <div className="about-cert-badge">
+                      <img src="/icons/certificate.png" alt="" width="20" height="20" style={{ imageRendering: 'pixelated', flexShrink: 0 }} />
+                      <div>
+                        <b>Tin học MOS</b> (Microsoft Office Specialist)
+                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>Chứng nhận kỹ năng tin học văn phòng chuẩn quốc tế</div>
+                      </div>
+                    </div>
+                    <div className="about-cert-badge">
+                      <img src="/icons/google.png" alt="" width="20" height="20" style={{ imageRendering: 'pixelated', flexShrink: 0 }} />
+                      <div>
+                        <b>Chứng chỉ Google</b> (Google Certificate)
+                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>Hoàn thành chương trình đào tạo của Google</div>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '11px', fontStyle: 'italic', color: '#57534e' }}>
+                      * Mở ứng dụng <b>Certificates.exe</b> ngoài Desktop để xem chi tiết &amp; cập nhật các chứng chỉ sắp tới.
                     </div>
                   </div>
                 </div>
