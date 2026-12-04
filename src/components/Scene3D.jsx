@@ -57,7 +57,7 @@ const DEFAULT_CONFIG = {
   photo1Scale: 0.62,
 };
 
-function DeskModel({ isNight, onToggleNight, chairRotY, config, onLoaded }) {
+function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, onLoaded }) {
   const { scene } = useGLTF('/models/desk_set.glb');
   const lampMaterialsRef = useRef([]);
   const lampEmissiveRef = useRef(0);
@@ -211,13 +211,32 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onLoaded }) {
 
   const handleClick = (e) => {
     if (e.delta > 4) return;
-    if (e.object?.name?.includes('Lamp')) {
+    const name = e.object?.name || '';
+    if (name.includes('Lamp')) {
       e.stopPropagation();
       onToggleNight();
-    } else if (e.object?.name?.includes('Chair')) {
+    } else if (name.includes('Chair')) {
       e.stopPropagation();
       chairSpinOffsetRef.current += Math.PI / 4; // Swivel chair 45° on click!
+    } else if (name.includes('Photography_Type2') || name.includes('Photography-Type_2')) {
+      e.stopPropagation();
+      onFocusPhoto?.('photo2');
+    } else if (name.includes('Photography_Type1') || name.includes('Photography-Type_1')) {
+      e.stopPropagation();
+      onFocusPhoto?.('photo1');
     }
+  };
+
+  const handlePointerOver = (e) => {
+    const name = e.object?.name || '';
+    if (name.includes('Lamp') || name.includes('Chair') || name.includes('Photography')) {
+      e.stopPropagation();
+      document.body.style.cursor = 'pointer';
+    }
+  };
+
+  const handlePointerOut = () => {
+    document.body.style.cursor = 'auto';
   };
 
   return (
@@ -226,6 +245,8 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onLoaded }) {
       scale={0.001}
       position={[-1.288, 0, -0.834]}
       onClick={handleClick}
+      onPointerOver={handlePointerOver}
+      onPointerOut={handlePointerOut}
     />
   );
 }
@@ -380,7 +401,7 @@ function PlantModel({ config, onLoaded }) {
   );
 }
 
-function FramedPaintingModel({ onLoaded }) {
+function FramedPaintingModel({ onFocusPainting, onLoaded }) {
   const { scene } = useGLTF('/models/framed_painting.glb');
 
   useEffect(() => {
@@ -401,7 +422,23 @@ function FramedPaintingModel({ onLoaded }) {
   }, [scene, onLoaded]);
 
   return (
-    <group position={[0.02, 1.56, -0.34]} scale={1.55}>
+    <group
+      position={[0.0, 1.54, -0.34]}
+      rotation={[0, -Math.PI / 2, 0]}
+      scale={1.55}
+      onClick={(e) => {
+        if (e.delta > 4) return;
+        e.stopPropagation();
+        onFocusPainting?.();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = 'auto';
+      }}
+    >
       <primitive object={scene} />
     </group>
   );
@@ -838,6 +875,50 @@ function CameraRig({ focusTarget, config }) {
     } else if (focusTarget === 'laptop') {
       desiredTarget.copy(laptopWorldPos);
       desiredPos.copy(laptopWorldPos).addScaledVector(laptopForward, 0.34);
+      camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
+      if (controlsRef.current) {
+        controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-6.5 * d));
+        controlsRef.current.update();
+      } else {
+        camera.lookAt(desiredTarget);
+      }
+    } else if (focusTarget === 'painting') {
+      desiredTarget.set(0.0, 1.54, -0.34);
+      desiredPos.set(0.0, 1.54, 0.78);
+      camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
+      if (controlsRef.current) {
+        controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-6.5 * d));
+        controlsRef.current.update();
+      } else {
+        camera.lookAt(desiredTarget);
+      }
+    } else if (focusTarget === 'photo2') {
+      const px = -1.288 + config.photo2X * 0.001;
+      const pz = -0.834 + config.photo2Z * 0.001;
+      const py = 0.816 + 0.11 * config.photo2Scale;
+      desiredTarget.set(px, py, pz);
+      desiredPos.set(
+        px + Math.sin(config.photo2RotY) * 0.28,
+        py + 0.02,
+        pz + Math.cos(config.photo2RotY) * 0.28
+      );
+      camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
+      if (controlsRef.current) {
+        controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-6.5 * d));
+        controlsRef.current.update();
+      } else {
+        camera.lookAt(desiredTarget);
+      }
+    } else if (focusTarget === 'photo1') {
+      const px = -1.288 + config.photo1X * 0.001;
+      const pz = -0.834 + config.photo1Z * 0.001;
+      const py = 0.816 + 0.08 * config.photo1Scale;
+      desiredTarget.set(px, py, pz);
+      desiredPos.set(
+        px + Math.sin(config.photo1RotY) * 0.27,
+        py + 0.025,
+        pz + Math.cos(config.photo1RotY) * 0.27
+      );
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
         controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-6.5 * d));
@@ -1514,6 +1595,7 @@ export default function Scene3D({ onSwitchTo2D }) {
             onToggleNight={toggleNightWithWave}
             chairRotY={config.chairRotY}
             config={config}
+            onFocusPhoto={(id) => setFocusTarget((cur) => (cur === id ? null : id))}
             onLoaded={markModelLoaded}
           />
         </Suspense>
@@ -1553,7 +1635,10 @@ export default function Scene3D({ onSwitchTo2D }) {
         </Suspense>
 
         <Suspense fallback={null}>
-          <FramedPaintingModel onLoaded={markModelLoaded} />
+          <FramedPaintingModel
+            onFocusPainting={() => setFocusTarget((cur) => (cur === 'painting' ? null : 'painting'))}
+            onLoaded={markModelLoaded}
+          />
         </Suspense>
 
         {/* Bake soft floor contact shadow ONLY after all 6 GLB models have mounted (constant props = never re-bakes on Day/Night!) */}
