@@ -1601,35 +1601,11 @@ export default function Scene3D({ onSwitchTo2D }) {
           <HudClock />
           <button
             type="button"
-            className={`hud-btn ${focusTarget === 'crt' ? 'active' : ''}`}
-            onClick={() => setFocusTarget((t) => (t === 'crt' ? null : 'crt'))}
-            title="Chuyển góc nhìn màn hình CRT / tự do 360°"
-          >
-            {focusTarget === 'crt' ? '[ 360° ]' : '[ CRT ]'}
-          </button>
-          <button
-            type="button"
-            className={`hud-btn ${focusTarget === 'laptop' ? 'active' : ''}`}
-            onClick={() => setFocusTarget((t) => (t === 'laptop' ? null : 'laptop'))}
-            title="Zoom vào Laptop phát YouTube Music"
-          >
-            {focusTarget === 'laptop' ? '[ 360° ]' : '[ MUSIC ]'}
-          </button>
-          <button
-            type="button"
             className={`hud-btn ${isNight ? 'active' : ''}`}
             onClick={toggleNightWithWave}
             title="Bật / Tắt đèn (Chế độ Ngày / Đêm)"
           >
             {isNight ? 'NIGHT' : 'DAY'}
-          </button>
-          <button
-            type="button"
-            className={`hud-btn ${powerOn ? '' : 'active'}`}
-            onClick={() => setPowerOn((p) => !p)}
-            title="Bật / Tắt máy tính (hoặc bấm thùng PC)"
-          >
-            {powerOn ? 'PWR: ON' : 'PWR: OFF'}
           </button>
           <button
             type="button"
