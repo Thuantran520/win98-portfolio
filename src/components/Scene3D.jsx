@@ -143,6 +143,22 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
       book2Pivot.rotation.y = -0.1; // subtle natural top-book offset
       book2Pivot.userData.arranged = true;
     }
+
+    // 3. Move both personal photo frames right next to the warm Edison desk lamp (between CRT & Lamp)
+    const photo2Pivot = wrapPivot('Photography_Type2'); // tall portrait frame (left of pair)
+    const photo1Pivot = wrapPivot('Photography_Type1'); // landscape frame (right of pair, beside lamp)
+    if (photo2Pivot && !photo2Pivot.userData.arranged) {
+      photo2Pivot.position.x = 1585; // world x ≈ +0.297m (clear of CRT right edge)
+      photo2Pivot.position.z = 610;  // world z ≈ -0.224m
+      photo2Pivot.rotation.y = -0.22; // gently angled toward viewer & lamp
+      photo2Pivot.userData.arranged = true;
+    }
+    if (photo1Pivot && !photo1Pivot.userData.arranged) {
+      photo1Pivot.position.x = 1745; // world x ≈ +0.457m (right beside lamp base at 1891mm)
+      photo1Pivot.position.z = 645;  // world z ≈ -0.189m
+      photo1Pivot.rotation.y = -0.34;
+      photo1Pivot.userData.arranged = true;
+    }
   }, [scene, onLoaded]);
 
   // Smooth damped swivel for Office Chair + smooth radiating bulb glow
