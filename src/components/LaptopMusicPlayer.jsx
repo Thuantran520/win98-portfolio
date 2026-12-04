@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { pauseAmbientForExternalMusic } from '../utils/retroSound';
 import './LaptopMusicPlayer.css';
 
 const DEFAULT_PLAYLIST = [
@@ -80,6 +81,12 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
     if (!win) return;
     win.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
   };
+
+  useEffect(() => {
+    if (isPlaying) {
+      pauseAmbientForExternalMusic();
+    }
+  }, [isPlaying]);
 
   useEffect(() => {
     // Sync volume/mute after iframe loads or whenever slider changes

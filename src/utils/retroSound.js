@@ -1,6 +1,7 @@
 // Procedural 90s Mechanical & Retro WebAudio Sound Synthesizer (0 KB external audio assets!)
 
 const SFX_STORAGE_KEY = 'win98_sfx_enabled_v1';
+const BGM_STORAGE_KEY = 'win98_bgm_enabled_v1';
 
 let audioCtx = null;
 let sfxEnabled = (() => {
@@ -11,6 +12,33 @@ let sfxEnabled = (() => {
     return true;
   }
 })();
+
+let bgmEnabled = (() => {
+  try {
+    const saved = localStorage.getItem(BGM_STORAGE_KEY);
+    return saved === null ? true : saved === 'true';
+  } catch {
+    return true;
+  }
+})();
+
+// Ambient lo-fi Rhodes + felt-piano engine state
+let bgmRunning = false;
+let bgmMasterGain = null;
+let bgmRainNode = null;
+let bgmChordTimer = null;
+let bgmMelodyTimer = null;
+let bgmChordIdx = 0;
+const bgmListeners = new Set();
+
+function notifyBgmListeners() {
+  bgmListeners.forEach((fn) => fn(bgmEnabled && bgmRunning));
+}
+
+export function subscribeBgmState(fn) {
+  bgmListeners.add(fn);
+  return () => bgmListeners.delete(fn);
+}
 
 function getCtx() {
   if (typeof window === 'undefined') return null;
@@ -212,4 +240,228 @@ export function playUiClick() {
   osc.connect(gain).connect(ctx.destination);
   osc.start(now);
   osc.stop(now + 0.03);
+}
+
+// =========================================================================
+// 6. Lush Nostalgic Ambient Lo-Fi Rhodes & Felt-Piano Background Soundscape
+//    (Fmaj9 -> Dm9 -> Bbmaj7 -> C6/9 + sparse floating melody + soft rain)
+// =========================================================================
+const AMBIENT_CHORDS = [
+  [174.61, 220.0, 261.63, 329.63, 392.0], // Fmaj9 (F3 A3 C4 E4 G4)
+  [146.83, 220.0, 261.63, 329.63, 349.23], // Dm9   (D3 A3 C4 E4 F4)
+  [116.54, 174.61, 220.0, 293.66, 349.23], // Bbmaj7(Bb2 F3 A3 D4 F4)
+  [130.81, 196.0, 220.0, 293.66, 329.63], // C6/9  (C3 G3 A3 D4 E4)
+];
+
+const MELODY_POOL = [
+  349.23, // F4
+  392.0,  // G4
+  440.0,  // A4
+  523.25, // C5
+  587.33, // D5
+  659.25, // E5
+  698.46, // F5
+  783.99, // G5
+  880.0,  // A5
+];
+
+export function isBgmEnabled() {
+  return bgmEnabled;
+}
+
+export function isBgmPlaying() {
+  return bgmEnabled && bgmRunning;
+}
+
+export function startAmbientBgm() {
+  if (!bgmEnabled || bgmRunning) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+
+  bgmRunning = true;
+  const now = ctx.currentTime;
+
+  // Warm master bus with gentle lowpass + dreamy room echo delay
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, now);
+  master.gain.linearRampToValueAtTime(0.42, now + 2.6);
+
+  const warmFilter = ctx.createBiquadFilter();
+  warmFilter.type = 'lowpass';
+  warmFilter.frequency.setValueAtTime(1650, now);
+  warmFilter.Q.setValueAtTime(0.6, now);
+
+  const delay = ctx.createDelay(1.0);
+  delay.delayTime.setValueAtTime(0.42, now);
+  const delayFeedback = ctx.createGain();
+  delayFeedback.gain.setValueAtTime(0.32, now);
+  const delayWet = ctx.createGain();
+  delayWet.gain.setValueAtTime(0.28, now);
+
+  warmFilter.connect(master);
+  warmFilter.connect(delay);
+  delay.connect(delayFeedback);
+  delayFeedback.connect(delay);
+  delay.connect(delayWet);
+  delayWet.connect(master);
+  master.connect(ctx.destination);
+  bgmMasterGain = master;
+
+  // Ultra-soft cozy distant rain / analog vinyl warmth
+  const rainLen = ctx.sampleRate * 3;
+  const rainBuf = ctx.createBuffer(1, rainLen, ctx.sampleRate);
+  const rData = rainBuf.getChannelData(0);
+  let lastOut = 0;
+  for (let i = 0; i < rainLen; i++) {
+    const white = Math.random() * 2 - 1;
+    // Brown-pink smoothed noise for cozy distant rainfall feel
+    lastOut = (lastOut + 0.03 * white) / 1.03;
+    rData[i] = lastOut * 2.2;
+  }
+  const rainSrc = ctx.createBufferSource();
+  rainSrc.buffer = rainBuf;
+  rainSrc.loop = true;
+  const rainFilter = ctx.createBiquadFilter();
+  rainFilter.type = 'lowpass';
+  rainFilter.frequency.setValueAtTime(480, now);
+  const rainGain = ctx.createGain();
+  rainGain.gain.setValueAtTime(0.022, now);
+  rainSrc.connect(rainFilter).connect(rainGain).connect(master);
+  rainSrc.start(now);
+  bgmRainNode = rainSrc;
+
+  // Warm Rhodes-style chord voice
+  const playWarmChord = () => {
+    if (!bgmRunning || !audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    const chord = AMBIENT_CHORDS[bgmChordIdx % AMBIENT_CHORDS.length];
+    bgmChordIdx += 1;
+
+    chord.forEach((freq, idx) => {
+      const stagger = idx * 0.075;
+      const start = t0 + stagger;
+      const dur = 6.2;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const noteGain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, start);
+      // Subtle 3-cent analog chorus detune for lush warmth
+      osc2.frequency.setValueAtTime(freq * 1.0018, start);
+
+      const g2 = audioCtx.createGain();
+      g2.gain.setValueAtTime(0.18, start);
+
+      const peak = idx === 0 ? 0.048 : 0.032;
+      noteGain.gain.setValueAtTime(0.0001, start);
+      noteGain.gain.linearRampToValueAtTime(peak, start + 0.55);
+      noteGain.gain.exponentialRampToValueAtTime(peak * 0.45, start + 2.8);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+      osc1.connect(noteGain);
+      osc2.connect(g2).connect(noteGain);
+      noteGain.connect(warmFilter);
+
+      osc1.start(start);
+      osc2.start(start);
+      osc1.stop(start + dur + 0.08);
+      osc2.stop(start + dur + 0.08);
+    });
+
+    bgmChordTimer = setTimeout(playWarmChord, 6400);
+  };
+
+  // Sparse, dreamy felt-piano / music-box melody notes
+  const playFloatingNote = () => {
+    if (!bgmRunning || !audioCtx) return;
+    const t0 = audioCtx.currentTime;
+    const freq = MELODY_POOL[Math.floor(Math.random() * MELODY_POOL.length)];
+    const dur = 2.8 + Math.random() * 1.6;
+
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+
+    const peak = 0.026 + Math.random() * 0.018;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    osc.connect(g).connect(warmFilter);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+
+    const nextGap = 1500 + Math.random() * 2400;
+    bgmMelodyTimer = setTimeout(playFloatingNote, nextGap);
+  };
+
+  playWarmChord();
+  bgmMelodyTimer = setTimeout(playFloatingNote, 1800);
+  notifyBgmListeners();
+}
+
+export function stopAmbientBgm() {
+  if (!bgmRunning) return;
+  bgmRunning = false;
+  if (bgmChordTimer) {
+    clearTimeout(bgmChordTimer);
+    bgmChordTimer = null;
+  }
+  if (bgmMelodyTimer) {
+    clearTimeout(bgmMelodyTimer);
+    bgmMelodyTimer = null;
+  }
+  const master = bgmMasterGain;
+  const rain = bgmRainNode;
+  bgmMasterGain = null;
+  bgmRainNode = null;
+
+  if (master && audioCtx) {
+    const now = audioCtx.currentTime;
+    try {
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+      setTimeout(() => {
+        try {
+          rain?.stop();
+          master.disconnect();
+        } catch {
+          // ignore already stopped
+        }
+      }, 720);
+    } catch {
+      try {
+        rain?.stop();
+      } catch {
+        // ignore
+      }
+    }
+  }
+  notifyBgmListeners();
+}
+
+export function setBgmEnabled(next) {
+  bgmEnabled = Boolean(next);
+  try {
+    localStorage.setItem(BGM_STORAGE_KEY, String(bgmEnabled));
+  } catch {
+    // ignore storage errors
+  }
+  if (bgmEnabled) {
+    startAmbientBgm();
+  } else {
+    stopAmbientBgm();
+  }
+}
+
+// Called when user starts playing YouTube Music on the 90s Laptop so tracks never clash
+export function pauseAmbientForExternalMusic() {
+  if (bgmRunning) {
+    stopAmbientBgm();
+  }
 }

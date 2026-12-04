@@ -5,13 +5,17 @@ import { ContactShadows, Environment, Html, Lightformer, OrbitControls, useGLTF,
 import Desktop from './Desktop';
 import LaptopMusicPlayer from './LaptopMusicPlayer';
 import {
+  isBgmPlaying,
   isSfxEnabled,
   playChairSpin,
   playLampSwitch,
   playPcPowerOff,
   playPcPowerOn,
   playUiClick,
+  setBgmEnabled,
   setSfxEnabled,
+  startAmbientBgm,
+  subscribeBgmState,
 } from '../utils/retroSound';
 import './Scene3D.css';
 
@@ -1576,10 +1580,28 @@ export default function Scene3D({ onSwitchTo2D }) {
   const [loadedModels, setLoadedModels] = useState(() => new Set());
   const [lampWave, setLampWave] = useState(null);
   const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
+  const [bgmOn, setBgmOn] = useState(() => isBgmPlaying());
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 768 || window.innerHeight > window.innerWidth : false
   );
   const config = DEFAULT_CONFIG;
+
+  useEffect(() => {
+    const unsub = subscribeBgmState(setBgmOn);
+    // Start gentle ambient BGM automatically on the visitor's very first interaction (if enabled)
+    const unlockBgm = () => {
+      startAmbientBgm();
+      window.removeEventListener('pointerdown', unlockBgm);
+      window.removeEventListener('keydown', unlockBgm);
+    };
+    window.addEventListener('pointerdown', unlockBgm, { passive: true });
+    window.addEventListener('keydown', unlockBgm, { passive: true });
+    return () => {
+      unsub();
+      window.removeEventListener('pointerdown', unlockBgm);
+      window.removeEventListener('keydown', unlockBgm);
+    };
+  }, []);
 
   useEffect(() => {
     const onResize = () => {
@@ -1588,6 +1610,12 @@ export default function Scene3D({ onSwitchTo2D }) {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
+
+  const toggleBgm = () => {
+    const next = !bgmOn;
+    setBgmEnabled(next);
+    setBgmOn(next);
+  };
 
   const toggleSfx = () => {
     const next = !sfxOn;
@@ -1689,6 +1717,14 @@ export default function Scene3D({ onSwitchTo2D }) {
             title="Bật / Tắt đèn (Chế độ Ngày / Đêm)"
           >
             {isNight ? 'NIGHT' : 'DAY'}
+          </button>
+          <button
+            type="button"
+            className={`hud-btn ${bgmOn ? 'active' : ''}`}
+            onClick={toggleBgm}
+            title="Bật / Tắt nhạc nền du dương không lời (Lo-Fi Piano)"
+          >
+            {bgmOn ? 'BGM: ON' : 'BGM: OFF'}
           </button>
           <button
             type="button"
