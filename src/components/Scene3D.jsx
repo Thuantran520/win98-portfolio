@@ -21,7 +21,7 @@ const DEFAULT_CONFIG = {
   screenZ: 0.0672,
   screenRotX: 0,
   screenScale: 0.1688,
-  focusDist: 0.30,
+  focusDist: 0.42,
   kbX: 0.11,
   kbY: 0.833,
   kbZ: 0.16,
