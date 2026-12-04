@@ -65,6 +65,12 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
     const hpTex = loader.load('/textures/book_harry_potter.jpg');
     hpTex.flipY = false;
     hpTex.colorSpace = THREE.SRGBColorSpace;
+    const frame1Tex = loader.load('/textures/frame_photo_1.jpg');
+    frame1Tex.flipY = false;
+    frame1Tex.colorSpace = THREE.SRGBColorSpace;
+    const frame2Tex = loader.load('/textures/frame_photo_2.jpg');
+    frame2Tex.flipY = false;
+    frame2Tex.colorSpace = THREE.SRGBColorSpace;
 
     scene.traverse((child) => {
       if (child.isMesh) {
@@ -74,7 +80,7 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
           child.material = child.material.clone();
           lampMats.push(child.material);
         }
-        // Custom vintage book covers: Book-Type_1 (bottom) = Sherlock Holmes, Book-Type_2 (top) = Harry Potter
+        // Custom vintage book covers & desk photo frames
         if (child.material?.name === 'Book-Type_1') {
           child.material = child.material.clone();
           child.material.map = sherlockTex;
@@ -82,6 +88,14 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
         } else if (child.material?.name === 'Book-Type_2') {
           child.material = child.material.clone();
           child.material.map = hpTex;
+          child.material.needsUpdate = true;
+        } else if (child.material?.name === 'Photography-Type_1') {
+          child.material = child.material.clone();
+          child.material.map = frame1Tex;
+          child.material.needsUpdate = true;
+        } else if (child.material?.name === 'Photography-Type_2') {
+          child.material = child.material.clone();
+          child.material.map = frame2Tex;
           child.material.needsUpdate = true;
         }
       }
