@@ -982,8 +982,8 @@ function CameraRig({ focusTarget, config }) {
         camera.lookAt(desiredTarget);
       }
     } else if (transitioningRef.current) {
-      desiredPos.set(0.85, 1.55, 1.8);
-      desiredTarget.set(0.1, 0.88, 0.0);
+      desiredPos.set(1.35, 1.95, 2.85);
+      desiredTarget.set(0.1, 0.92, 0.0);
       camera.position.lerp(desiredPos, 1 - Math.exp(-5 * d));
       if (controlsRef.current) {
         controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-5 * d));
@@ -1000,13 +1000,13 @@ function CameraRig({ focusTarget, config }) {
       ref={controlsRef}
       enabled={!focusTarget}
       autoRotate={!focusTarget && autoRotateEnabled}
-      autoRotateSpeed={0.22}
+      autoRotateSpeed={0.09}
       enableDamping
       dampingFactor={0.07}
       enablePan={false}
-      target={[0.1, 0.88, 0.0]}
+      target={[0.1, 0.92, 0.0]}
       minDistance={1.15}
-      maxDistance={4.8}
+      maxDistance={7.5}
       minPolarAngle={0.22}
       maxPolarAngle={Math.PI / 2 - 0.14}
       onStart={() => {
@@ -1648,7 +1648,7 @@ export default function Scene3D({ onSwitchTo2D }) {
         dpr={[1, 1.5]}
         eventSource={rootRef}
         eventPrefix="client"
-        camera={{ position: [0.85, 1.55, 1.8], fov: 36, near: 0.05, far: 45 }}
+        camera={{ position: [1.35, 1.95, 2.85], fov: 36, near: 0.05, far: 45 }}
         gl={{
           antialias: true,
           alpha: true,
