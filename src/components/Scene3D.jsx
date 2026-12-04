@@ -1373,15 +1373,6 @@ export default function Scene3D({ onSwitchTo2D }) {
         </div>
       </div>
 
-      {/* --- Bottom Hint --- */}
-      <div className="hud-hint">
-        {focusTarget === 'crt'
-          ? 'Đang dùng Win98 OS — Bấm ESC hoặc "[ 360° ]" để lùi ra (nhạc Laptop vẫn phát nền)'
-          : focusTarget === 'laptop'
-            ? 'Đang dùng YouTube Music trên Laptop 90s — Bấm ESC hoặc "[ CRT ]" để quay lại Win98'
-            : 'Kéo chuột xoay 360° · Click màn hình CRT để dùng Win98 · Click Laptop bên trái để nghe YouTube Music'}
-      </div>
-
       {/* --- 3D Canvas (performance-tuned: dpr <= 1.5, 1024 shadows, baked ContactShadows) --- */}
       <Canvas
         shadows
