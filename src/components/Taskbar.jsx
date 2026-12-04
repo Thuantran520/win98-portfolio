@@ -66,8 +66,8 @@ export default function Taskbar({
                 Liên hệ (Outlook 98)
               </button>
               <button type="button" className="menu-item" onClick={() => handleOpenApp('terminal')}>
-                <img src="/icons/terminal.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
-                Terminal.exe
+                <img src="/icons/ms_dos.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
+                MS-DOS Prompt
               </button>
               <button type="button" className="menu-item" onClick={() => handleOpenApp('minesweeper')}>
                 <img src="/icons/minesweeper.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />

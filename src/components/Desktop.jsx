@@ -39,7 +39,7 @@ export default function Desktop({ onPowerOff }) {
   const [showSystemInfo, setShowSystemInfo] = useState(false);
 
   const [apps, setApps] = useState([
-    { id: 'terminal', title: 'Terminal.exe', icon: '/icons/terminal.png', isOpen: true, isMinimized: false, isMaximized: false, zIndex: 2 },
+    { id: 'terminal', title: 'MS-DOS Prompt', icon: '/icons/ms_dos.png', isOpen: true, isMinimized: false, isMaximized: false, zIndex: 2 },
     { id: 'projects', title: 'My Projects.folder', icon: '/icons/projects.png', isOpen: true, isMinimized: true, isMaximized: false, zIndex: 1 },
     { id: 'browser', title: 'Internet Explorer', icon: '/icons/browser.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'certificates', title: 'Certificates.exe', icon: '/icons/certificate.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
