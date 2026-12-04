@@ -7,7 +7,7 @@ const SECTIONS = [
   { id: 'projects', label: 'Dự Án' },
   { id: 'skills', label: 'Kỹ Năng' },
   { id: 'contact', label: 'Liên Hệ' },
-  { id: 'google', label: '🔍 Google 1998' },
+  { id: 'google', label: 'Google 1998', icon: '/icons/google.png' },
 ];
 
 const FEATURED_PROJECTS = [
@@ -562,7 +562,17 @@ export default function Browser() {
                   type="button"
                   className={`news-nav-btn ${activeTab === sec.id ? 'active' : ''}`}
                   onClick={(e) => navigateToTab(sec.id, e)}
+                  style={sec.icon ? { display: 'inline-flex', alignItems: 'center', gap: '5px' } : undefined}
                 >
+                  {sec.icon && (
+                    <img
+                      src={sec.icon}
+                      alt=""
+                      width="13"
+                      height="13"
+                      style={{ imageRendering: 'pixelated' }}
+                    />
+                  )}
                   {sec.label}
                 </button>
               ))}

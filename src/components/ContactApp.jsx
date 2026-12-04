@@ -324,7 +324,7 @@ export default function ContactApp() {
                 <img src="/icons/mail.png" alt="" width="24" height="24" style={{ imageRendering: 'pixelated' }} />
                 <div>
                   <div style={{ fontWeight: 'bold', fontSize: '14px' }}>Trần Phan Minh Thuận</div>
-                  <div style={{ fontSize: '11px', color: '#555' }}>Software Engineering · HUTECH</div>
+                  <div style={{ fontSize: '11px', color: '#555' }}>Software Engineering · ĐH Nguyễn Tất Thành</div>
                 </div>
               </div>
 
