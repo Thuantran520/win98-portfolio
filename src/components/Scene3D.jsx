@@ -55,6 +55,11 @@ const DEFAULT_CONFIG = {
   photo1Z: 625,
   photo1RotY: -0.2,
   photo1Scale: 0.62,
+  paintingX: 0.03,
+  paintingY: 1.79,
+  paintingZ: -0.8,
+  paintingRotY: -1.58,
+  paintingScale: 2.5,
 };
 
 function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, onLoaded }) {
@@ -401,7 +406,7 @@ function PlantModel({ config, onLoaded }) {
   );
 }
 
-function FramedPaintingModel({ onFocusPainting, onLoaded }) {
+function FramedPaintingModel({ config, onFocusPainting, onLoaded }) {
   const { scene } = useGLTF('/models/framed_painting.glb');
 
   useEffect(() => {
@@ -423,9 +428,9 @@ function FramedPaintingModel({ onFocusPainting, onLoaded }) {
 
   return (
     <group
-      position={[0.0, 1.54, -0.34]}
-      rotation={[0, -Math.PI / 2, 0]}
-      scale={1.55}
+      position={[config.paintingX, config.paintingY, config.paintingZ]}
+      rotation={[0, config.paintingRotY, 0]}
+      scale={config.paintingScale}
       onClick={(e) => {
         if (e.delta > 4) return;
         e.stopPropagation();
@@ -883,8 +888,14 @@ function CameraRig({ focusTarget, config }) {
         camera.lookAt(desiredTarget);
       }
     } else if (focusTarget === 'painting') {
-      desiredTarget.set(0.0, 1.54, -0.34);
-      desiredPos.set(0.0, 1.54, 0.78);
+      const fwdAngle = config.paintingRotY + Math.PI / 2;
+      const zoomDist = 0.72 * config.paintingScale;
+      desiredTarget.set(config.paintingX, config.paintingY, config.paintingZ);
+      desiredPos.set(
+        config.paintingX + Math.sin(fwdAngle) * zoomDist,
+        config.paintingY,
+        config.paintingZ + Math.cos(fwdAngle) * zoomDist
+      );
       camera.position.lerp(desiredPos, 1 - Math.exp(-6.5 * d));
       if (controlsRef.current) {
         controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-6.5 * d));
@@ -1636,6 +1647,7 @@ export default function Scene3D({ onSwitchTo2D }) {
 
         <Suspense fallback={null}>
           <FramedPaintingModel
+            config={config}
             onFocusPainting={() => setFocusTarget((cur) => (cur === 'painting' ? null : 'painting'))}
             onLoaded={markModelLoaded}
           />
