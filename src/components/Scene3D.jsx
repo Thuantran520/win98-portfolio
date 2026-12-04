@@ -1005,7 +1005,7 @@ function CameraRig({ focusTarget, config }) {
       dampingFactor={0.07}
       enablePan={false}
       target={[0.1, 0.92, 0.0]}
-      minDistance={1.15}
+      minDistance={focusTarget ? 0.1 : 1.15}
       maxDistance={7.5}
       minPolarAngle={0.22}
       maxPolarAngle={Math.PI / 2 - 0.14}
