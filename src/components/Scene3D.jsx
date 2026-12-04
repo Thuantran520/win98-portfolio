@@ -380,6 +380,33 @@ function PlantModel({ config, onLoaded }) {
   );
 }
 
+function FramedPaintingModel({ onLoaded }) {
+  const { scene } = useGLTF('/models/framed_painting.glb');
+
+  useEffect(() => {
+    scene.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+        if (child.material?.name === 'Image' && child.material.map) {
+          child.material = child.material.clone();
+          child.material.emissive = new THREE.Color('#ffffff');
+          child.material.emissiveMap = child.material.map;
+          child.material.emissiveIntensity = 0.22;
+          child.material.needsUpdate = true;
+        }
+      }
+    });
+    onLoaded?.('painting');
+  }, [scene, onLoaded]);
+
+  return (
+    <group position={[0.02, 1.56, -0.34]} scale={1.55}>
+      <primitive object={scene} />
+    </group>
+  );
+}
+
 function PcCaseModel({ config, powerOn, onTogglePower, onLoaded }) {
   const { scene } = useGLTF('/models/psx_computer_case.glb');
   const [hovered, setHovered] = useState(false);
@@ -1263,6 +1290,7 @@ const MODEL_MANIFEST = [
   { key: 'laptop', label: 'Zennetz 90s Notebook' },
   { key: 'case', label: 'PSX PC Tower Case' },
   { key: 'plant', label: 'Ficus Elastica Tineke' },
+  { key: 'painting', label: 'Framed Wall Painting' },
 ];
 
 function LoadingOverlay({ loadedModels }) {
@@ -1524,6 +1552,10 @@ export default function Scene3D({ onSwitchTo2D }) {
           <PlantModel config={config} onLoaded={markModelLoaded} />
         </Suspense>
 
+        <Suspense fallback={null}>
+          <FramedPaintingModel onLoaded={markModelLoaded} />
+        </Suspense>
+
         {/* Bake soft floor contact shadow ONLY after all 6 GLB models have mounted (constant props = never re-bakes on Day/Night!) */}
         {loadedModels.size >= MODEL_MANIFEST.length && (
           <ContactShadows
@@ -1549,3 +1581,4 @@ useGLTF.preload('/models/commodore_amiga_500__computer.glb');
 useGLTF.preload('/models/zennetz_90s_notebook.glb');
 useGLTF.preload('/models/psx_computer_case.glb');
 useGLTF.preload('/models/ficus_elastica.glb?v=2');
+useGLTF.preload('/models/framed_painting.glb');
