@@ -866,6 +866,14 @@ function CameraRig({ focusTarget, config }) {
   const desiredTarget = useMemo(() => new THREE.Vector3(), []);
   const transitioningRef = useRef(false);
   const prevTargetRef = useRef(focusTarget);
+  const resumeTimerRef = useRef(null);
+  const [autoRotateEnabled, setAutoRotateEnabled] = useState(true);
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, []);
 
   const crtWorldPos = useMemo(() => {
     const local = new THREE.Vector3(config.screenX, config.screenY, config.screenZ);
@@ -991,16 +999,26 @@ function CameraRig({ focusTarget, config }) {
     <OrbitControls
       ref={controlsRef}
       enabled={!focusTarget}
+      autoRotate={!focusTarget && autoRotateEnabled}
+      autoRotateSpeed={0.45}
       enableDamping
       dampingFactor={0.07}
-      enablePan
+      enablePan={false}
       target={[0.1, 0.88, 0.0]}
-      minDistance={0.42}
-      maxDistance={5.0}
-      minPolarAngle={0.08}
-      maxPolarAngle={Math.PI / 2 - 0.02}
+      minDistance={1.15}
+      maxDistance={3.8}
+      minPolarAngle={0.22}
+      maxPolarAngle={Math.PI / 2 - 0.14}
       onStart={() => {
         transitioningRef.current = false;
+        if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+        setAutoRotateEnabled(false);
+      }}
+      onEnd={() => {
+        if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+        resumeTimerRef.current = setTimeout(() => {
+          setAutoRotateEnabled(true);
+        }, 3500);
       }}
     />
   );
