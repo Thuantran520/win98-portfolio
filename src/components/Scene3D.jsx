@@ -713,6 +713,25 @@ function ComputerWithOS({ config, isFocused, onFocusScreen, powerOn, onTogglePow
   const frameRef = useRef();
   const frontFacingRef = useRef(true);
   const lastGlareRef = useRef({ x: -1, y: -1, a: -1 });
+  const [bootPhase, setBootPhase] = useState(powerOn ? 'on' : 'off'); // 'off' | 'warming' | 'bios' | 'on' | 'shutting'
+  const prevPowerRef = useRef(powerOn);
+
+  useEffect(() => {
+    const prev = prevPowerRef.current;
+    prevPowerRef.current = powerOn;
+    if (prev === powerOn) return;
+
+    const timers = [];
+    if (powerOn) {
+      timers.push(setTimeout(() => setBootPhase('warming'), 0));
+      timers.push(setTimeout(() => setBootPhase('bios'), 420));
+      timers.push(setTimeout(() => setBootPhase('on'), 1950));
+    } else {
+      timers.push(setTimeout(() => setBootPhase('shutting'), 0));
+      timers.push(setTimeout(() => setBootPhase('off'), 480));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [powerOn]);
   const tmpScreenPos = useMemo(() => new THREE.Vector3(), []);
   const tmpScreenNormal = useMemo(() => new THREE.Vector3(), []);
   const tmpToCamera = useMemo(() => new THREE.Vector3(), []);
@@ -813,9 +832,12 @@ function ComputerWithOS({ config, isFocused, onFocusScreen, powerOn, onTogglePow
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="crt-os-wrapper" style={{ display: powerOn ? 'block' : 'none' }}>
+            <div
+              className={`crt-os-wrapper ${bootPhase === 'shutting' ? 'crt-collapse-off' : ''}`}
+              style={{ display: bootPhase === 'on' || bootPhase === 'shutting' ? 'block' : 'none' }}
+            >
               <Desktop onPowerOff={() => onTogglePower(false)} />
-              {!isFocused && (
+              {!isFocused && bootPhase === 'on' && (
                 <div
                   className="crt-focus-overlay"
                   onClick={(e) => {
@@ -828,26 +850,45 @@ function ComputerWithOS({ config, isFocused, onFocusScreen, powerOn, onTogglePow
               )}
             </div>
 
+            {/* Classic 90s CRT electron-beam warm-up flash */}
+            {bootPhase === 'warming' && (
+              <div className="crt-warmup-layer">
+                <div className="crt-warmup-beam" />
+              </div>
+            )}
+
+            {/* Quick authentic BIOS POST + Windows 98 boot sequence */}
+            {bootPhase === 'bios' && (
+              <div className="crt-bios-screen">
+                <div className="crt-bios-header">
+                  <span>TAKATHUAN AWARD MODULAR BIOS v4.51PG</span>
+                  <span>1998-2026</span>
+                </div>
+                <div className="crt-bios-lines">
+                  <div>Intel Pentium II MMX Processor at 400MHz</div>
+                  <div>Memory Test : 65536K OK</div>
+                  <div>Detecting Primary Master ... WIN98-PORTFOLIO.HDD</div>
+                  <div>Detecting Secondary Master ... AMIGA-KB / CRT-DISPLAY</div>
+                  <div style={{ marginTop: '24px', color: '#5eead4' }}>
+                    Starting Windows 98...
+                  </div>
+                </div>
+                <div className="crt-bios-bar-track">
+                  <div className="crt-bios-bar-fill" />
+                </div>
+              </div>
+            )}
+
+            {/* Pure dark CRT glass when powered off (no fake button floating on dead screen!) */}
             <div
               className="crt-power-off"
-              style={{ display: powerOn ? 'none' : 'flex' }}
-              onClick={() => onTogglePower(true)}
-            >
-              <div style={{ fontSize: '26px', letterSpacing: '2px' }}>NO SIGNAL</div>
-              <div style={{ fontSize: '16px', color: '#94a3b8' }}>
-                Bấm thùng PC 3D hoặc nút dưới để bật lại máy
-              </div>
-              <button
-                type="button"
-                className="crt-power-off-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTogglePower(true);
-                }}
-              >
-                ⏻ Power On PC
-              </button>
-            </div>
+              style={{ display: bootPhase === 'off' ? 'block' : 'none' }}
+              onClick={() => {
+                onTogglePower(true);
+                onFocusScreen();
+              }}
+              title="Bấm màn hình hoặc thùng PC bên dưới để bật máy tính"
+            />
 
             {/* Always-on realistic CRT glass texture (smudges, dust, reflection glare & scanlines) */}
             <CrtGlassSmudges />
