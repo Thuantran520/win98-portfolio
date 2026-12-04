@@ -847,6 +847,7 @@ export default function Browser() {
                     <span className="news-tag">★ Arrangemonk</span>
                     <span className="news-tag">★ Voidy Entertainment</span>
                     <span className="news-tag">★ dark_igorek</span>
+                    <span className="news-tag">★ Visthétique</span>
                   </div>
                 </div>
               </section>
@@ -854,7 +855,7 @@ export default function Browser() {
 
             <footer className="news-footer">
               <span>© 1998–2026 THE MINH THUAN CHRONICLE</span>
-              <span>3D CREDITS: REN VIRO STORE · MATTHEW GRANT JOHNSON · ARRANGEMONK · VOIDY ENTERTAINMENT · DARK_IGOREK</span>
+              <span>3D CREDITS: REN VIRO STORE · MATTHEW GRANT JOHNSON · ARRANGEMONK · VOIDY ENTERTAINMENT · DARK_IGOREK · VISTHÉTIQUE</span>
             </footer>
           </article>
         )}

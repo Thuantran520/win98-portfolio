@@ -113,6 +113,7 @@ export default function Terminal({ closeApp, onOpenApp }) {
         ' * Arrangemonk',
         ' * Voidy Entertainment',
         ' * dark_igorek',
+        ' * Visthétique',
       ].forEach((t) => lines.push(makeLine(t)));
     } else if (cmd.startsWith('open ')) {
       const target = cmd.slice(5).trim();
