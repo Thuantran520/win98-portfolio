@@ -58,6 +58,14 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
 
   useEffect(() => {
     const lampMats = [];
+    const loader = new THREE.TextureLoader();
+    const sherlockTex = loader.load('/textures/book_sherlock_holmes.jpg');
+    sherlockTex.flipY = false;
+    sherlockTex.colorSpace = THREE.SRGBColorSpace;
+    const hpTex = loader.load('/textures/book_harry_potter.jpg');
+    hpTex.flipY = false;
+    hpTex.colorSpace = THREE.SRGBColorSpace;
+
     scene.traverse((child) => {
       if (child.isMesh) {
         child.castShadow = true;
@@ -65,6 +73,16 @@ function DeskModel({ isNight, onToggleNight, chairRotY, onLoaded }) {
         if (child.name.includes('Lamp-Decorative') && child.material) {
           child.material = child.material.clone();
           lampMats.push(child.material);
+        }
+        // Custom vintage book covers: Book-Type_1 (bottom) = Sherlock Holmes, Book-Type_2 (top) = Harry Potter
+        if (child.material?.name === 'Book-Type_1') {
+          child.material = child.material.clone();
+          child.material.map = sherlockTex;
+          child.material.needsUpdate = true;
+        } else if (child.material?.name === 'Book-Type_2') {
+          child.material = child.material.clone();
+          child.material.map = hpTex;
+          child.material.needsUpdate = true;
         }
       }
     });
