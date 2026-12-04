@@ -1000,13 +1000,13 @@ function CameraRig({ focusTarget, config }) {
       ref={controlsRef}
       enabled={!focusTarget}
       autoRotate={!focusTarget && autoRotateEnabled}
-      autoRotateSpeed={0.45}
+      autoRotateSpeed={0.22}
       enableDamping
       dampingFactor={0.07}
       enablePan={false}
       target={[0.1, 0.88, 0.0]}
       minDistance={1.15}
-      maxDistance={3.8}
+      maxDistance={4.8}
       minPolarAngle={0.22}
       maxPolarAngle={Math.PI / 2 - 0.14}
       onStart={() => {
