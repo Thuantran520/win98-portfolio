@@ -12,27 +12,14 @@ const SPEEDS = {
   fast: 75,
 };
 
-const THEMES = {
-  nokia: {
-    label: 'Nokia LCD',
-    bezel: '#354032',
-    bg: '#9bbc0f',
-    grid: 'rgba(15, 56, 15, 0.12)',
-    ink: '#0f380f',
-    inkMid: '#306230',
-    inkSoft: 'rgba(15, 56, 15, 0.25)',
-    overlayBg: 'rgba(155, 188, 15, 0.88)',
-  },
-  crt: {
-    label: 'CRT Xanh',
-    bezel: '#101810',
-    bg: '#0a160a',
-    grid: 'rgba(74, 222, 128, 0.1)',
-    ink: '#4ade80',
-    inkMid: '#22c55e',
-    inkSoft: 'rgba(74, 222, 128, 0.28)',
-    overlayBg: 'rgba(10, 22, 10, 0.86)',
-  },
+const CLASSIC_THEME = {
+  bezel: '#354032',
+  bg: '#9bbc0f',
+  grid: 'rgba(15, 56, 15, 0.12)',
+  ink: '#0f380f',
+  inkMid: '#306230',
+  inkSoft: 'rgba(15, 56, 15, 0.25)',
+  overlayBg: 'rgba(155, 188, 15, 0.88)',
 };
 
 const INITIAL_SNAKE = [
@@ -63,7 +50,6 @@ export default function SnakeGame({ isActive = true }) {
   const [bestScore, setBestScore] = useState(() => Number(localStorage.getItem(BEST_KEY) || 0));
   const [speedKey, setSpeedKey] = useState('normal');
   const [wrapWalls, setWrapWalls] = useState(true); // Classic Snake II defaults to wrap-around!
-  const [themeKey, setThemeKey] = useState('nokia');
 
   const dirRef = useRef({ x: 1, y: 0 });
   const nextDirRef = useRef({ x: 1, y: 0 });
@@ -215,7 +201,7 @@ export default function SnakeGame({ isActive = true }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isActive, status, changeDirection, startNewGame]);
 
-  const theme = THEMES[themeKey];
+  const theme = CLASSIC_THEME;
   const width = COLS * CELL;
   const height = ROWS * CELL;
   const head = snake[0];
@@ -261,13 +247,6 @@ export default function SnakeGame({ isActive = true }) {
             style={{ minWidth: 'auto', padding: '1px 6px', fontSize: '11px' }}
           >
             {wrapWalls ? 'Xuyên tường' : 'Tường cứng'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setThemeKey((t) => (t === 'nokia' ? 'crt' : 'nokia'))}
-            style={{ minWidth: 'auto', padding: '1px 6px', fontSize: '11px' }}
-          >
-            {theme.label}
           </button>
         </div>
 
@@ -478,7 +457,7 @@ export default function SnakeGame({ isActive = true }) {
       </div>
 
       {/* Tactile Retro D-Pad (Mouse / Touch Friendly) */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
         <span style={{ fontSize: '11px', color: '#333' }}>
           Ăn 5 mồi xuất hiện <b>Bọ thưởng +30đ</b>
         </span>

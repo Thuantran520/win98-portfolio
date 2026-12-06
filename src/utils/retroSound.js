@@ -243,14 +243,26 @@ export function playUiClick() {
 }
 
 // =========================================================================
-// 6. Lush Nostalgic Ambient Lo-Fi Rhodes & Felt-Piano Background Soundscape
-//    (Fmaj9 -> Dm9 -> Bbmaj7 -> C6/9 + sparse floating melody + soft rain)
+// 6. Gentle Generative Ambient Lo-Fi Rhodes & Felt-Piano Soundscape
+//    (Weighted-random lush chords + sparse gentle motifs + soft distant rain)
 // =========================================================================
 const AMBIENT_CHORDS = [
-  [174.61, 220.0, 261.63, 329.63, 392.0], // Fmaj9 (F3 A3 C4 E4 G4)
-  [146.83, 220.0, 261.63, 329.63, 349.23], // Dm9   (D3 A3 C4 E4 F4)
-  [116.54, 174.61, 220.0, 293.66, 349.23], // Bbmaj7(Bb2 F3 A3 D4 F4)
-  [130.81, 196.0, 220.0, 293.66, 329.63], // C6/9  (C3 G3 A3 D4 E4)
+  [174.61, 220.0, 261.63, 329.63, 392.0],  // 0: Fmaj9  (F3 A3 C4 E4 G4)
+  [146.83, 220.0, 261.63, 329.63, 349.23], // 1: Dm9    (D3 A3 C4 E4 F4)
+  [116.54, 174.61, 220.0, 293.66, 349.23], // 2: Bbmaj7 (Bb2 F3 A3 D4 F4)
+  [130.81, 196.0, 220.0, 293.66, 329.63],  // 3: C6/9   (C3 G3 A3 D4 E4)
+  [164.81, 196.0, 261.63, 329.63, 392.0],  // 4: Am7/E  (E3 G3 C4 E4 G4)
+  [196.0, 233.08, 293.66, 349.23, 440.0],  // 5: Gm9    (G3 Bb3 D4 F4 A4)
+];
+
+// Smooth harmonic transition table so chords evolve organically & never repeat mechanically
+const CHORD_TRANSITIONS = [
+  [1, 2, 4, 3], // from Fmaj9
+  [2, 5, 3, 0], // from Dm9
+  [3, 0, 5, 1], // from Bbmaj7
+  [0, 1, 4, 2], // from C6/9
+  [1, 2, 5, 0], // from Am7/E
+  [3, 0, 1, 2], // from Gm9
 ];
 
 const MELODY_POOL = [
@@ -262,7 +274,6 @@ const MELODY_POOL = [
   659.25, // E5
   698.46, // F5
   783.99, // G5
-  880.0,  // A5
 ];
 
 export function isBgmEnabled() {
@@ -281,22 +292,22 @@ export function startAmbientBgm() {
   bgmRunning = true;
   const now = ctx.currentTime;
 
-  // Warm master bus with gentle lowpass + dreamy room echo delay
+  // Soft, velvety master bus with warm lowpass + spacious dreamy echo
   const master = ctx.createGain();
   master.gain.setValueAtTime(0.0001, now);
-  master.gain.linearRampToValueAtTime(0.42, now + 2.6);
+  master.gain.linearRampToValueAtTime(0.32, now + 3.0);
 
   const warmFilter = ctx.createBiquadFilter();
   warmFilter.type = 'lowpass';
-  warmFilter.frequency.setValueAtTime(1650, now);
-  warmFilter.Q.setValueAtTime(0.6, now);
+  warmFilter.frequency.setValueAtTime(1320, now);
+  warmFilter.Q.setValueAtTime(0.55, now);
 
   const delay = ctx.createDelay(1.0);
-  delay.delayTime.setValueAtTime(0.42, now);
+  delay.delayTime.setValueAtTime(0.46, now);
   const delayFeedback = ctx.createGain();
-  delayFeedback.gain.setValueAtTime(0.32, now);
+  delayFeedback.gain.setValueAtTime(0.34, now);
   const delayWet = ctx.createGain();
-  delayWet.gain.setValueAtTime(0.28, now);
+  delayWet.gain.setValueAtTime(0.3, now);
 
   warmFilter.connect(master);
   warmFilter.connect(delay);
@@ -314,33 +325,41 @@ export function startAmbientBgm() {
   let lastOut = 0;
   for (let i = 0; i < rainLen; i++) {
     const white = Math.random() * 2 - 1;
-    // Brown-pink smoothed noise for cozy distant rainfall feel
-    lastOut = (lastOut + 0.03 * white) / 1.03;
-    rData[i] = lastOut * 2.2;
+    lastOut = (lastOut + 0.025 * white) / 1.025;
+    rData[i] = lastOut * 2.0;
   }
   const rainSrc = ctx.createBufferSource();
   rainSrc.buffer = rainBuf;
   rainSrc.loop = true;
   const rainFilter = ctx.createBiquadFilter();
   rainFilter.type = 'lowpass';
-  rainFilter.frequency.setValueAtTime(480, now);
+  rainFilter.frequency.setValueAtTime(420, now);
   const rainGain = ctx.createGain();
-  rainGain.gain.setValueAtTime(0.022, now);
+  rainGain.gain.setValueAtTime(0.016, now);
   rainSrc.connect(rainFilter).connect(rainGain).connect(master);
   rainSrc.start(now);
   bgmRainNode = rainSrc;
 
-  // Warm Rhodes-style chord voice
+  // Pick a random starting chord on each visit
+  bgmChordIdx = Math.floor(Math.random() * AMBIENT_CHORDS.length);
+
+  // Generative warm Rhodes-style chord voice with randomized gentle roll & duration
   const playWarmChord = () => {
     if (!bgmRunning || !audioCtx) return;
     const t0 = audioCtx.currentTime;
     const chord = AMBIENT_CHORDS[bgmChordIdx % AMBIENT_CHORDS.length];
-    bgmChordIdx += 1;
+    const nextChoices = CHORD_TRANSITIONS[bgmChordIdx % CHORD_TRANSITIONS.length];
+    bgmChordIdx = nextChoices[Math.floor(Math.random() * nextChoices.length)];
+
+    const reverseRoll = Math.random() < 0.25;
+    const rollStep = 0.08 + Math.random() * 0.1;
+    const dur = 5.8 + Math.random() * 2.2;
 
     chord.forEach((freq, idx) => {
-      const stagger = idx * 0.075;
-      const start = t0 + stagger;
-      const dur = 6.2;
+      // Occasionally drop one upper extension for airy breathing room
+      if (idx >= 3 && Math.random() < 0.22) return;
+      const order = reverseRoll ? chord.length - 1 - idx : idx;
+      const start = t0 + order * rollStep;
 
       const osc1 = audioCtx.createOscillator();
       const osc2 = audioCtx.createOscillator();
@@ -349,16 +368,15 @@ export function startAmbientBgm() {
       osc1.type = 'sine';
       osc2.type = 'triangle';
       osc1.frequency.setValueAtTime(freq, start);
-      // Subtle 3-cent analog chorus detune for lush warmth
-      osc2.frequency.setValueAtTime(freq * 1.0018, start);
+      osc2.frequency.setValueAtTime(freq * 1.0016, start);
 
       const g2 = audioCtx.createGain();
-      g2.gain.setValueAtTime(0.18, start);
+      g2.gain.setValueAtTime(0.14, start);
 
-      const peak = idx === 0 ? 0.048 : 0.032;
+      const peak = idx === 0 ? 0.04 : 0.026;
       noteGain.gain.setValueAtTime(0.0001, start);
-      noteGain.gain.linearRampToValueAtTime(peak, start + 0.55);
-      noteGain.gain.exponentialRampToValueAtTime(peak * 0.45, start + 2.8);
+      noteGain.gain.linearRampToValueAtTime(peak, start + 0.72);
+      noteGain.gain.exponentialRampToValueAtTime(peak * 0.42, start + dur * 0.52);
       noteGain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
       osc1.connect(noteGain);
@@ -367,40 +385,51 @@ export function startAmbientBgm() {
 
       osc1.start(start);
       osc2.start(start);
-      osc1.stop(start + dur + 0.08);
-      osc2.stop(start + dur + 0.08);
+      osc1.stop(start + dur + 0.1);
+      osc2.stop(start + dur + 0.1);
     });
 
-    bgmChordTimer = setTimeout(playWarmChord, 6400);
+    const nextWaitMs = Math.round((dur - 0.35 + Math.random() * 1.4) * 1000);
+    bgmChordTimer = setTimeout(playWarmChord, nextWaitMs);
   };
 
-  // Sparse, dreamy felt-piano / music-box melody notes
-  const playFloatingNote = () => {
+  // Sparse, dreamy generative felt-piano / music-box 1–3 note phrases
+  const playFloatingPhrase = () => {
     if (!bgmRunning || !audioCtx) return;
     const t0 = audioCtx.currentTime;
-    const freq = MELODY_POOL[Math.floor(Math.random() * MELODY_POOL.length)];
-    const dur = 2.8 + Math.random() * 1.6;
+    const phraseLen = Math.random() < 0.5 ? 1 : Math.random() < 0.78 ? 2 : 3;
+    let noteIdx = Math.floor(Math.random() * MELODY_POOL.length);
 
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, t0);
+    for (let step = 0; step < phraseLen; step++) {
+      const start = t0 + step * (0.48 + Math.random() * 0.35);
+      const freq = MELODY_POOL[noteIdx];
+      const dur = 2.6 + Math.random() * 1.8;
 
-    const peak = 0.026 + Math.random() * 0.018;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(peak, t0 + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
 
-    osc.connect(g).connect(warmFilter);
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.05);
+      const peak = 0.02 + Math.random() * 0.014;
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(peak, start + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
 
-    const nextGap = 1500 + Math.random() * 2400;
-    bgmMelodyTimer = setTimeout(playFloatingNote, nextGap);
+      osc.connect(g).connect(warmFilter);
+      osc.start(start);
+      osc.stop(start + dur + 0.06);
+
+      // Gentle stepwise movement up or down the pentatonic scale
+      const delta = Math.random() < 0.5 ? -1 : 1;
+      noteIdx = Math.max(0, Math.min(MELODY_POOL.length - 1, noteIdx + delta));
+    }
+
+    const nextGap = 2400 + Math.random() * 3200;
+    bgmMelodyTimer = setTimeout(playFloatingPhrase, nextGap);
   };
 
   playWarmChord();
-  bgmMelodyTimer = setTimeout(playFloatingNote, 1800);
+  bgmMelodyTimer = setTimeout(playFloatingPhrase, 2200);
   notifyBgmListeners();
 }
 
@@ -517,5 +546,85 @@ export function playSnakeGameOver() {
     osc.connect(gain).connect(ctx.destination);
     osc.start(now + i * 0.09);
     osc.stop(now + i * 0.09 + 0.12);
+  });
+}
+
+// 8. 1-Bit Monochrome Space Shooter 8-bit SFX (laser, hit, explosion, powerup, game over)
+export function playSpaceShoot() {
+  if (!sfxEnabled) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(920, now);
+  osc.frequency.exponentialRampToValueAtTime(240, now + 0.065);
+  gain.gain.setValueAtTime(0.04, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.075);
+}
+
+export function playSpaceHit() {
+  if (!sfxEnabled) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(420, now);
+  osc.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+  gain.gain.setValueAtTime(0.045, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.055);
+}
+
+export function playSpaceExplosion() {
+  if (!sfxEnabled) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const bufSize = Math.floor(ctx.sampleRate * 0.14);
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) {
+    ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buf;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(950, now);
+  filter.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.09, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+  noise.connect(filter).connect(gain).connect(ctx.destination);
+  noise.start(now);
+}
+
+export function playSpacePowerup() {
+  if (!sfxEnabled) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [440, 659.25, 880, 1174.66].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq, now + i * 0.045);
+    gain.gain.setValueAtTime(0.045, now + i * 0.045);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.07);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now + i * 0.045);
+    osc.stop(now + i * 0.045 + 0.075);
   });
 }

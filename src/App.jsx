@@ -7,7 +7,7 @@ function App() {
   const [is2DMode, setIs2DMode] = useState(false);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden' }}>
+    <div style={{ width: '100%', height: '100dvh', position: 'relative', overflow: 'hidden' }}>
       {/* Keep Scene3D permanently mounted so toggling 2D <-> 3D never unmounts WebGL/<Html> */}
       <div
         style={{
@@ -27,13 +27,15 @@ function App() {
             position: 'fixed',
             inset: 0,
             zIndex: 9999,
-            width: '100vw',
-            height: '100vh',
+            width: '100%',
+            height: '100dvh',
+            overflow: 'hidden',
           }}
         >
-          <Desktop onPowerOff={() => setIs2DMode(false)} />
+          <Desktop isFullscreen2D onPowerOff={() => setIs2DMode(false)} />
           <button
             type="button"
+            className="back-to-3d-floating-btn"
             onClick={() => setIs2DMode(false)}
             style={{
               position: 'fixed',

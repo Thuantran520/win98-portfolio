@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import WindowApp from './WindowApp';
 import Taskbar from './Taskbar';
 import { playUiClick } from '../utils/retroSound';
@@ -32,11 +32,23 @@ const WALLPAPERS = [
   },
 ];
 
-export default function Desktop({ onPowerOff }) {
+export default function Desktop({ onPowerOff, isFullscreen2D = false }) {
   const [isStartMenuOpen, setIsStartMenuOpen] = useState(false);
   const [wallpaperIdx, setWallpaperIdx] = useState(0);
   const [contextMenu, setContextMenu] = useState(null); // { x, y } | null
   const [showSystemInfo, setShowSystemInfo] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+  );
+
+  useEffect(() => {
+    if (!isFullscreen2D) return;
+    const onResize = () => setIsMobileViewport(window.innerWidth <= 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isFullscreen2D]);
+
+  const isMobile2D = isFullscreen2D && isMobileViewport;
 
   const [apps, setApps] = useState([
     { id: 'terminal', title: 'MS-DOS Prompt', icon: '/icons/ms_dos.png', isOpen: true, isMinimized: false, isMaximized: false, zIndex: 2 },
@@ -47,6 +59,7 @@ export default function Desktop({ onPowerOff }) {
     { id: 'minesweeper', title: 'Minesweeper.exe', icon: '/icons/minesweeper.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'wordle', title: 'Wordle.exe', icon: '/icons/wordle.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'snake', title: 'Snake.exe', icon: '/icons/snake.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
+    { id: 'spaceshooter', title: 'Space.exe', icon: '/icons/spaceshooter.svg', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'chess', title: 'Chess.exe', icon: '/icons/chess.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
   ]);
 
@@ -144,6 +157,7 @@ export default function Desktop({ onPowerOff }) {
 
   return (
     <div
+      className={isFullscreen2D ? 'desktop-root desktop-fullscreen-2d' : 'desktop-root'}
       style={{
         ...currentWallpaper.style,
         height: '100%',
@@ -164,10 +178,11 @@ export default function Desktop({ onPowerOff }) {
           flexDirection: 'column',
           flexWrap: 'wrap',
           alignContent: 'flex-start',
-          gap: '12px 10px',
-          padding: '18px 20px',
+          gap: isMobile2D ? '8px 6px' : '12px 10px',
+          padding: isMobile2D ? '10px 8px' : '18px 20px',
           maxHeight: 'calc(100% - 46px)',
           width: 'fit-content',
+          maxWidth: '100%',
         }}
       >
         {apps.map((app) => (
@@ -175,7 +190,12 @@ export default function Desktop({ onPowerOff }) {
             key={app.id}
             className="desktop-icon"
             tabIndex="0"
-            onDoubleClick={() => openApp(app.id)}
+            onClick={() => {
+              if (isMobile2D) openApp(app.id);
+            }}
+            onDoubleClick={() => {
+              if (!isMobile2D) openApp(app.id);
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') openApp(app.id);
             }}
@@ -245,6 +265,7 @@ export default function Desktop({ onPowerOff }) {
             left: '50%',
             transform: 'translate(-50%, -50%)',
             width: '340px',
+            maxWidth: 'calc(100% - 16px)',
             height: 'auto',
             zIndex: 10060,
           }}
@@ -287,6 +308,7 @@ export default function Desktop({ onPowerOff }) {
               key={app.id}
               appData={app}
               isActive={activeAppId === app.id}
+              isFullscreen2D={isFullscreen2D}
               onMinimize={() => minimizeApp(app.id)}
               onMaximize={() => toggleMaximize(app.id)}
               onClose={() => closeApp(app.id)}
@@ -300,6 +322,7 @@ export default function Desktop({ onPowerOff }) {
       <Taskbar
         apps={apps}
         activeAppId={activeAppId}
+        isFullscreen2D={isFullscreen2D}
         isMenuOpen={isStartMenuOpen}
         setIsMenuOpen={setIsStartMenuOpen}
         onToggleApp={handleTaskbarClick}

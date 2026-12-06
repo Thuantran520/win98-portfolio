@@ -35,7 +35,7 @@ const FEATURED_PROJECTS = [
       'Bàn làm việc 3D tương tác xoay 360° kèm màn hình CRT sống động chạy hệ điều hành Windows 98 thật trên trình duyệt.',
     highlights: [
       'Tích hợp Three.js / React Three Fiber với chế độ Ngày/Đêm & kính CRT 3D',
-      'Đầy đủ Terminal DOS, Explorer GitHub API, Báo Portfolio & 2 game 2D',
+      'Đầy đủ Terminal DOS, Explorer GitHub API, Báo Portfolio & 5 game retro',
     ],
     tags: ['React 19', 'Three.js', 'R3F', '98.css'],
     url: 'https://github.com/Thuantran520/win98-portfolio',
@@ -126,7 +126,21 @@ export default function Browser() {
   const [searchQuery, setSearchQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
+  const [recentSearches, setRecentSearches] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
+
+  // IE 5.0 Upgrades: Zoom, Night Reader Mode, Project Tag Filter, Custom Bookmarks
+  const [zoomPct, setZoomPct] = useState(100);
+  const [darkReader, setDarkReader] = useState(false);
+  const [projectFilter, setProjectFilter] = useState('ALL');
+  const [bookmarks, setBookmarks] = useState([
+    { id: 'bm-about', label: 'Trang Nhất', tab: 'about' },
+    { id: 'bm-projects', label: 'Dự Án', tab: 'projects' },
+    { id: 'bm-skills', label: 'Kỹ Năng', tab: 'skills' },
+    { id: 'bm-contact', label: 'Liên Hệ', tab: 'contact' },
+    { id: 'bm-google', label: 'Google 1998', tab: 'google', icon: '/icons/google.png' },
+  ]);
+  const [bookmarkSavedFlash, setBookmarkSavedFlash] = useState(false);
   const timersRef = useRef([]);
 
   useEffect(() => {
@@ -197,6 +211,7 @@ export default function Browser() {
 
     setSearchQuery(q);
     setSubmittedQuery(q);
+    setRecentSearches((prev) => [q, ...prev.filter((item) => item.toLowerCase() !== q.toLowerCase())].slice(0, 5));
     if (activeTab !== 'google') {
       const newHistory = history.slice(0, currentIndex + 1);
       newHistory.push('google');
@@ -298,47 +313,144 @@ export default function Browser() {
     );
   };
 
-  const leadProject = FEATURED_PROJECTS[0];
-  const secondaryProjects = FEATURED_PROJECTS.slice(1);
+  const handleSaveBookmark = () => {
+    const label =
+      activeTab === 'google' && submittedQuery
+        ? `Tìm: ${submittedQuery.slice(0, 14)}`
+        : SECTIONS.find((s) => s.id === activeTab)?.label || activeTab;
+    const exists = bookmarks.some(
+      (b) => b.tab === activeTab && (b.query || '') === (activeTab === 'google' ? submittedQuery : '')
+    );
+    if (!exists) {
+      setBookmarks((prev) => [
+        ...prev,
+        {
+          id: `bm-${Date.now()}`,
+          label,
+          tab: activeTab,
+          query: activeTab === 'google' ? submittedQuery : '',
+          custom: true,
+        },
+      ]);
+    }
+    setBookmarkSavedFlash(true);
+    setTimeout(() => setBookmarkSavedFlash(false), 1400);
+  };
+
+  const handleOpenBookmark = (bm) => {
+    if (bm.tab === 'google' && bm.query) {
+      runGoogleSearch(bm.query);
+    } else {
+      if (bm.tab === 'google') setSubmittedQuery('');
+      navigateToTab(bm.tab);
+    }
+  };
+
+  const filteredProjects =
+    projectFilter === 'ALL'
+      ? FEATURED_PROJECTS
+      : FEATURED_PROJECTS.filter(
+          (p) =>
+            p.tags.some((t) => t.toLowerCase().includes(projectFilter.toLowerCase())) ||
+            p.kicker.toLowerCase().includes(projectFilter.toLowerCase())
+        );
+  const leadProject = filteredProjects[0] || FEATURED_PROJECTS[0];
+  const secondaryProjects = filteredProjects.slice(1);
+  const isBusy = isLoading || isSearching;
 
   return (
     <div className="ie-root">
-      {/* --- HÀNG 1: IE TOOLBAR --- */}
+      {/* --- HÀNG 1: IE 5.0 TOOLBAR + THROBBER --- */}
       <div className="ie-toolbar">
-        <button type="button" className="ie-toolbar-btn" onClick={handleBack} disabled={currentIndex === 0}>
-          <span style={{ fontSize: '15px', display: 'block' }}>←</span> Back
-        </button>
-        <button
-          type="button"
-          className="ie-toolbar-btn"
-          onClick={handleForward}
-          disabled={currentIndex === history.length - 1}
-        >
-          <span style={{ fontSize: '15px', display: 'block' }}>→</span> Forward
-        </button>
-        <button type="button" className="ie-toolbar-btn" onClick={handleRefresh}>
-          <span style={{ fontSize: '15px', display: 'block' }}>↺</span> Refresh
-        </button>
-        <button type="button" className="ie-toolbar-btn" onClick={() => navigateToTab('about')}>
-          <span style={{ fontSize: '15px', display: 'block' }}>⌂</span> Home
-        </button>
-        <button
-          type="button"
-          className="ie-toolbar-btn"
-          onClick={() => {
-            setSubmittedQuery('');
-            navigateToTab('google');
-          }}
-        >
-          <img
-            src="/icons/google.png"
-            alt="Google"
-            width="16"
-            height="16"
-            style={{ display: 'block', margin: '0 auto 2px', imageRendering: 'pixelated' }}
-          />
-          Google
-        </button>
+        <div className="ie-toolbar-group">
+          <button type="button" className="ie-toolbar-btn" onClick={handleBack} disabled={currentIndex === 0}>
+            <span style={{ fontSize: '14px', display: 'block' }}>←</span> Back
+          </button>
+          <button
+            type="button"
+            className="ie-toolbar-btn"
+            onClick={handleForward}
+            disabled={currentIndex === history.length - 1}
+          >
+            <span style={{ fontSize: '14px', display: 'block' }}>→</span> Forward
+          </button>
+          <button type="button" className="ie-toolbar-btn" onClick={handleRefresh}>
+            <span style={{ fontSize: '14px', display: 'block' }}>↺</span> Refresh
+          </button>
+          <button type="button" className="ie-toolbar-btn" onClick={() => navigateToTab('about')}>
+            <span style={{ fontSize: '14px', display: 'block' }}>⌂</span> Home
+          </button>
+          <button
+            type="button"
+            className="ie-toolbar-btn"
+            onClick={() => {
+              setSubmittedQuery('');
+              navigateToTab('google');
+            }}
+          >
+            <img
+              src="/icons/google.png"
+              alt="Google"
+              width="14"
+              height="14"
+              style={{ display: 'block', margin: '0 auto 2px', imageRendering: 'pixelated' }}
+            />
+            Google
+          </button>
+          <button
+            type="button"
+            className="ie-toolbar-btn"
+            onClick={handleSaveBookmark}
+            title="Lưu trang hiện tại vào thanh Favorites"
+          >
+            <span style={{ fontSize: '13px', display: 'block' }}>★</span>
+            {bookmarkSavedFlash ? 'Đã lưu' : 'Lưu'}
+          </button>
+          <button
+            type="button"
+            className="ie-toolbar-btn"
+            onClick={() => setZoomPct((z) => (z === 100 ? 115 : z === 115 ? 90 : 100))}
+            title="Phóng to / Thu nhỏ chữ"
+          >
+            <span style={{ fontSize: '12px', display: 'block', fontWeight: 'bold' }}>{zoomPct}%</span>
+            Zoom
+          </button>
+          <button
+            type="button"
+            className="ie-toolbar-btn"
+            onClick={() => setDarkReader((d) => !d)}
+            title="Chế độ đọc Giấy báo / Ban đêm"
+          >
+            <span style={{ fontSize: '13px', display: 'block' }}>{darkReader ? '☀' : '☾'}</span>
+            {darkReader ? 'Sáng' : 'Đêm'}
+          </button>
+        </div>
+
+        {/* Classic IE Throbber */}
+        <div className={`ie-throbber ${isBusy ? 'spinning' : ''}`} title="Internet Explorer 5.0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <ellipse
+              cx="12"
+              cy="12"
+              rx="10"
+              ry="4.2"
+              transform="rotate(-28 12 12)"
+              stroke="#fde047"
+              strokeWidth="1.6"
+            />
+            <text
+              x="12"
+              y="16.5"
+              textAnchor="middle"
+              fill="#7dd3fc"
+              fontFamily="Georgia, serif"
+              fontWeight="900"
+              fontSize="16"
+            >
+              e
+            </text>
+          </svg>
+        </div>
       </div>
 
       {/* --- HÀNG 2: THANH ĐỊA CHỈ (GÕ URL HOẶC TỪ KHÓA TÌM KIẾM GOOGLE) --- */}
@@ -351,6 +463,7 @@ export default function Browser() {
           placeholder="Nhập URL hoặc từ khóa tìm kiếm Google..."
           style={{
             flexGrow: 1,
+            minWidth: 0,
             padding: '2px 5px',
             backgroundColor: '#fff',
             border: '2px inset #dfdfdf',
@@ -361,15 +474,41 @@ export default function Browser() {
         />
         <button
           type="submit"
-          style={{ fontWeight: 'bold', minWidth: '50px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
+          style={{ fontWeight: 'bold', minWidth: '48px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}
         >
           <img src="/icons/search.png" alt="" width="13" height="13" style={{ imageRendering: 'pixelated' }} />
           Go
         </button>
       </form>
 
+      {/* --- HÀNG 2.5: FAVORITES / QUICK LINKS BAR --- */}
+      <div className="ie-links-bar">
+        <span className="ie-links-label">Links:</span>
+        {bookmarks.map((bm) => (
+          <button
+            key={bm.id}
+            type="button"
+            className={`ie-link-chip ${activeTab === bm.tab && (!bm.query || bm.query === submittedQuery) ? 'active' : ''}`}
+            onClick={() => handleOpenBookmark(bm)}
+          >
+            {bm.icon && <img src={bm.icon} alt="" width="12" height="12" style={{ imageRendering: 'pixelated' }} />}
+            <span>{bm.label}</span>
+          </button>
+        ))}
+        <button
+          type="button"
+          className="ie-link-chip"
+          onClick={() => window.open('https://github.com/Thuantran520', '_blank', 'noopener,noreferrer')}
+        >
+          GitHub ↗
+        </button>
+      </div>
+
       {/* --- HÀNG 3: NỘI DUNG TRANG WEB --- */}
-      <div className="ie-viewport">
+      <div
+        className={`ie-viewport ${darkReader && activeTab !== 'google' ? 'ie-dark-reader' : ''}`}
+        style={{ fontSize: `${zoomPct}%` }}
+      >
         {isLoading ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '70px' }}>
             <img
@@ -422,6 +561,28 @@ export default function Browser() {
                     <button
                       type="button"
                       onClick={() => {
+                        const q = searchQuery.trim() || 'PC Shield';
+                        const hit = FEATURED_PROJECTS.find(
+                          (p) =>
+                            p.title.toLowerCase().includes(q.toLowerCase()) ||
+                            p.tags.some((t) => t.toLowerCase().includes(q.toLowerCase()))
+                        );
+                        if (hit) {
+                          window.open(hit.url, '_blank', 'noopener,noreferrer');
+                        } else {
+                          window.open(
+                            `https://www.google.com/search?q=${encodeURIComponent(q)}&btnI=1`,
+                            '_blank',
+                            'noopener,noreferrer'
+                          );
+                        }
+                      }}
+                    >
+                      I&apos;m Feeling Lucky
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
                         const q = searchQuery.trim() || 'Windows 98';
                         window.open(
                           `https://www.google.com/search?q=${encodeURIComponent(q)}`,
@@ -430,13 +591,38 @@ export default function Browser() {
                         );
                       }}
                     >
-                      Mở trên Google.com ↗
+                      Google.com ↗
                     </button>
                     <button type="button" onClick={() => navigateToTab('about')}>
                       ← Quay lại Báo Portfolio
                     </button>
                   </div>
                 </form>
+
+                {recentSearches.length > 0 && (
+                  <div style={{ textAlign: 'center', fontSize: '11px', color: '#555', marginTop: '8px' }}>
+                    Tìm gần đây:{' '}
+                    {recentSearches.map((kw) => (
+                      <button
+                        key={`rec-${kw}`}
+                        type="button"
+                        onClick={() => runGoogleSearch(kw)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          boxShadow: 'none',
+                          color: '#551a8b',
+                          textDecoration: 'underline',
+                          cursor: 'pointer',
+                          minWidth: 'auto',
+                          padding: '0 6px',
+                        }}
+                      >
+                        {kw}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
                 <div style={{ textAlign: 'center', fontSize: '11px', color: '#555', marginTop: '18px' }}>
                   Gợi ý nhanh:{' '}
@@ -748,6 +934,20 @@ export default function Browser() {
                   Tuyển chọn các dự án tiêu biểu từ lập trình hệ thống, tự động hóa đến giao diện Web 3D. (Mở thư mục My Projects.folder ngoài Desktop để xem toàn bộ repo trực tiếp từ GitHub API.)
                 </p>
 
+                {/* Bộ lọc nhanh theo công nghệ */}
+                <div className="ie-filter-bar">
+                  {['ALL', 'Rust', 'React', 'Python', 'C#', 'Flutter'].map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      className={`ie-filter-btn ${projectFilter === tag ? 'active' : ''}`}
+                      onClick={() => setProjectFilter(tag)}
+                    >
+                      {tag === 'ALL' ? `Tất cả (${FEATURED_PROJECTS.length})` : tag}
+                    </button>
+                  ))}
+                </div>
+
                 {/* Bài đinh (Lead Story) */}
                 <div className="news-lead-story">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -947,6 +1147,25 @@ export default function Browser() {
             </footer>
           </article>
         )}
+      </div>
+
+      {/* --- HÀNG 4: THANH TRẠNG THÁI INTERNET EXPLORER 5.0 --- */}
+      <div className="ie-status-bar">
+        <div className="ie-status-field" style={{ flexGrow: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span>
+            {isLoading
+              ? `Đang kết nối dial-up 56K... (${progress}%)`
+              : isSearching
+                ? `Đang tìm kiếm "${submittedQuery}"...`
+                : `Done · ${addressInput}`}
+          </span>
+        </div>
+        <div className="ie-status-field">
+          <span>{zoomPct}%</span>
+        </div>
+        <div className="ie-status-field">
+          <span>Internet</span>
+        </div>
       </div>
     </div>
   );

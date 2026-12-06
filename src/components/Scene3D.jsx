@@ -5,6 +5,7 @@ import { ContactShadows, Environment, Html, Lightformer, OrbitControls, useGLTF,
 import Desktop from './Desktop';
 import LaptopMusicPlayer from './LaptopMusicPlayer';
 import {
+  isBgmEnabled,
   isBgmPlaying,
   isSfxEnabled,
   playChairSpin,
@@ -55,6 +56,11 @@ const DEFAULT_CONFIG = {
   plantZ: -0.04,
   plantRotY: -0.35,
   plantScale: 0.88,
+  streetLightX: -1.58,
+  streetLightY: -0.04,
+  streetLightZ: -0.22,
+  streetLightRotY: 0.32,
+  streetLightScale: 0.56,
   chairRotY: -0.35,
   keyLight: 1.05,
   lampLight: 3.4,
@@ -435,6 +441,146 @@ function PlantModel({ config, onLoaded }) {
     >
       {/* Offset by pot center (+0.52, 0, +0.05) so Ficus Elastica stands centered at local origin */}
       <primitive object={scene} position={[0.52, 0, 0.05]} />
+    </group>
+  );
+}
+
+function SteampunkStreetLightModel({ config, isNight, onToggleNight, onLoaded }) {
+  const { scene } = useGLTF('/models/steampunk_street_light.glb');
+  const glowRef = useRef(isNight ? 1 : 0);
+  const bulbMatLeftRef = useRef();
+  const bulbMatRightRef = useRef();
+  const haloLeftRef = useRef();
+  const haloRightRef = useRef();
+
+  // Soft warm radial halo texture so both Edison bulbs radiate authentic atmospheric glow inside the cages
+  const haloTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255, 240, 195, 0.95)');
+    g.addColorStop(0.28, 'rgba(255, 196, 102, 0.55)');
+    g.addColorStop(0.62, 'rgba(255, 154, 58, 0.16)');
+    g.addColorStop(1, 'rgba(255, 130, 30, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      haloTex.dispose();
+    };
+  }, [haloTex]);
+
+  useEffect(() => {
+    scene.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+    onLoaded?.('streetlight');
+  }, [scene, onLoaded]);
+
+  useFrame((_, delta) => {
+    const d = Math.min(delta, 0.05);
+    const target = isNight ? 1 : 0;
+    if (Math.abs(glowRef.current - target) > 0.004) {
+      glowRef.current = THREE.MathUtils.lerp(glowRef.current, target, 1 - Math.exp(-4.2 * d));
+      const g = glowRef.current;
+      if (bulbMatLeftRef.current) {
+        bulbMatLeftRef.current.emissiveIntensity = g * 4.2;
+      }
+      if (bulbMatRightRef.current) {
+        bulbMatRightRef.current.emissiveIntensity = g * 4.2;
+      }
+      if (haloLeftRef.current) {
+        haloLeftRef.current.opacity = g * 0.72;
+      }
+      if (haloRightRef.current) {
+        haloRightRef.current.opacity = g * 0.72;
+      }
+    }
+  });
+
+  return (
+    <group
+      position={[config.streetLightX, config.streetLightY, config.streetLightZ]}
+      rotation={[0, config.streetLightRotY, 0]}
+      scale={config.streetLightScale}
+      onClick={(e) => {
+        if (e.delta > 8) return;
+        e.stopPropagation();
+        onToggleNight?.();
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = 'auto';
+      }}
+    >
+      <primitive object={scene} />
+
+      {/* Left vintage Edison bulb centered strictly INSIDE the left brass lantern cage */}
+      <group position={[-0.636, 3.36, -0.001]}>
+        <mesh position={[0, 0.075, 0]}>
+          <cylinderGeometry args={[0.022, 0.028, 0.04, 10]} />
+          <meshStandardMaterial color="#3b2c1a" roughness={0.5} metalness={0.7} />
+        </mesh>
+        <mesh scale={[1, 1.32, 1]}>
+          <sphereGeometry args={[0.05, 16, 16]} />
+          <meshStandardMaterial
+            ref={bulbMatLeftRef}
+            color={isNight ? '#fff4d4' : '#c9c2b6'}
+            emissive="#ffae42"
+            emissiveIntensity={isNight ? 4.2 : 0}
+            roughness={0.2}
+          />
+        </mesh>
+        <sprite scale={[0.42, 0.42, 1]}>
+          <spriteMaterial
+            ref={haloLeftRef}
+            map={haloTex}
+            transparent
+            opacity={isNight ? 0.72 : 0}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </sprite>
+      </group>
+
+      {/* Right vintage Edison bulb centered strictly INSIDE the right brass lantern cage */}
+      <group position={[0.659, 3.36, -0.001]}>
+        <mesh position={[0, 0.075, 0]}>
+          <cylinderGeometry args={[0.022, 0.028, 0.04, 10]} />
+          <meshStandardMaterial color="#3b2c1a" roughness={0.5} metalness={0.7} />
+        </mesh>
+        <mesh scale={[1, 1.32, 1]}>
+          <sphereGeometry args={[0.05, 16, 16]} />
+          <meshStandardMaterial
+            ref={bulbMatRightRef}
+            color={isNight ? '#fff4d4' : '#c9c2b6'}
+            emissive="#ffae42"
+            emissiveIntensity={isNight ? 4.2 : 0}
+            roughness={0.2}
+          />
+        </mesh>
+        <sprite scale={[0.42, 0.42, 1]}>
+          <spriteMaterial
+            ref={haloRightRef}
+            map={haloTex}
+            transparent
+            opacity={isNight ? 0.72 : 0}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </sprite>
+      </group>
     </group>
   );
 }
@@ -916,13 +1062,14 @@ function ComputerWithOS({ config, isFocused, onFocusScreen, powerOn, onTogglePow
   );
 }
 
-function CameraRig({ focusTarget, config, isPortrait }) {
-  const { camera } = useThree();
+function CameraRig({ focusTarget, config, isPortrait, hasEntered }) {
+  const { camera, size } = useThree();
   const controlsRef = useRef();
   const desiredPos = useMemo(() => new THREE.Vector3(), []);
   const desiredTarget = useMemo(() => new THREE.Vector3(), []);
   const transitioningRef = useRef(false);
   const prevTargetRef = useRef(focusTarget);
+  const prevEnteredRef = useRef(hasEntered);
   const resumeTimerRef = useRef(null);
   const [autoRotateEnabled, setAutoRotateEnabled] = useState(true);
 
@@ -965,11 +1112,25 @@ function CameraRig({ focusTarget, config, isPortrait }) {
     }
   }, [focusTarget]);
 
-  // Scale zoom distance slightly further on narrow portrait mobile screens so CRT/Laptop/Painting fit cleanly
-  const mobileZoomMult = isPortrait ? 1.48 : 1.0;
+  // Trigger smooth cinematic zoom-in sweep the moment the user clicks START!
+  useEffect(() => {
+    if (!prevEnteredRef.current && hasEntered) {
+      transitioningRef.current = true;
+    }
+    prevEnteredRef.current = hasEntered;
+  }, [hasEntered]);
 
-  useFrame((_, delta) => {
+  // Scale zoom distance dynamically on narrow portrait mobile screens so the 4:3 CRT/Laptop/Painting fit cleanly with margins
+  const aspect = size.width / Math.max(1, size.height);
+  const mobileZoomMult = isPortrait ? Math.max(1.55, Math.min(2.2, 0.92 / Math.max(0.38, aspect))) : 1.0;
+
+  useFrame((state, delta) => {
     const d = Math.min(delta, 0.05);
+    const targetFov = isPortrait ? 42 : 36;
+    if (state.camera.fov !== targetFov) {
+      state.camera.fov = targetFov;
+      state.camera.updateProjectionMatrix();
+    }
 
     if (focusTarget === 'crt') {
       desiredTarget.copy(crtWorldPos);
@@ -1045,14 +1206,16 @@ function CameraRig({ focusTarget, config, isPortrait }) {
       }
     } else if (transitioningRef.current) {
       if (isPortrait) {
-        desiredPos.set(1.85, 2.35, 4.35);
+        desiredPos.set(-1.85, 2.85, 5.65);
       } else {
-        desiredPos.set(1.35, 1.95, 2.85);
+        desiredPos.set(-1.45, 2.38, 4.15);
       }
-      desiredTarget.set(0.1, 0.92, 0.0);
-      camera.position.lerp(desiredPos, 1 - Math.exp(-5 * d));
+      desiredTarget.set(-0.15, 0.92, 0.08);
+      // Silky cinematic zoom-in sweep from wide establishing shot into the panoramic view
+      const easeSpeed = 3.2;
+      camera.position.lerp(desiredPos, 1 - Math.exp(-easeSpeed * d));
       if (controlsRef.current) {
-        controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-5 * d));
+        controlsRef.current.target.lerp(desiredTarget, 1 - Math.exp(-easeSpeed * d));
         controlsRef.current.update();
       }
       if (camera.position.distanceTo(desiredPos) < 0.03) {
@@ -1064,13 +1227,13 @@ function CameraRig({ focusTarget, config, isPortrait }) {
   return (
     <OrbitControls
       ref={controlsRef}
-      enabled={!focusTarget}
-      autoRotate={!focusTarget && autoRotateEnabled}
+      enabled={hasEntered && !focusTarget}
+      autoRotate={hasEntered && !focusTarget && autoRotateEnabled}
       autoRotateSpeed={0.09}
       enableDamping
       dampingFactor={0.07}
       enablePan={false}
-      target={[0.1, 0.92, 0.0]}
+      target={[-0.15, 0.92, 0.08]}
       minDistance={focusTarget ? 0.1 : 1.15}
       maxDistance={7.5}
       minPolarAngle={0.22}
@@ -1091,39 +1254,80 @@ function CameraRig({ focusTarget, config, isPortrait }) {
 }
 
 function createDioramaFloorAssets() {
-  // 1. Organic hand-crafted oval island silhouette covering desk, PC tower, chair & Ficus plant
-  const shape = new THREE.Shape();
-  const segments = 72;
-  const rx = 1.54;
-  const rz = 1.24;
-  for (let i = 0; i <= segments; i++) {
-    const a = (i / segments) * Math.PI * 2;
-    const wobble =
-      1 +
-      0.042 * Math.sin(3 * a + 0.45) +
-      0.026 * Math.cos(5 * a - 0.7) +
-      0.014 * Math.sin(7 * a + 1.3);
-    const x = Math.cos(a) * rx * wobble;
-    const y = Math.sin(a) * rz * wobble;
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
-  }
-  shape.closePath();
+  // 1. Organic, flowing hand-crafted wavy diorama silhouette (NOT rigid oval!)
+  const makeOrganicShape = (rx, rz, variant = 'wood') => {
+    const shape = new THREE.Shape();
+    const segments = 120;
+    for (let i = 0; i <= segments; i++) {
+      const a = (i / segments) * Math.PI * 2;
+      let wave;
+      if (variant === 'stone') {
+        // Outer cobblestone yard: sweeping organic curves with natural alcove for the left street light
+        wave =
+          1 +
+          0.085 * Math.sin(2 * a - 0.55) +
+          0.072 * Math.cos(3 * a + 0.85) +
+          0.048 * Math.sin(4 * a + 0.3) +
+          0.032 * Math.cos(5 * a - 1.1) +
+          0.018 * Math.sin(7 * a + 0.4);
+      } else {
+        // Inner wooden floor: complementary organic wavy contour nested inside the stone yard
+        wave =
+          1 +
+          0.075 * Math.cos(2 * a + 0.4) +
+          0.068 * Math.sin(3 * a - 0.65) +
+          0.042 * Math.cos(4 * a + 1.2) +
+          0.026 * Math.sin(5 * a + 0.75) +
+          0.015 * Math.cos(6 * a - 0.5);
+      }
+      const x = Math.cos(a) * rx * wave;
+      const y = Math.sin(a) * rz * wave;
+      if (i === 0) shape.moveTo(x, y);
+      else shape.lineTo(x, y);
+    }
+    shape.closePath();
+    return shape;
+  };
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
+  // Upper wooden parquet deck (organic wavy indoor floor under desk, chair, PC tower & plant)
+  const topShape = makeOrganicShape(1.42, 1.14, 'wood');
+  const topGeo = new THREE.ExtrudeGeometry(topShape, {
     depth: 0.024,
     bevelEnabled: true,
-    bevelThickness: 0.008,
+    bevelThickness: 0.006,
+    bevelSize: 0.012,
+    bevelSegments: 3,
+    curveSegments: 24,
+  });
+  topGeo.rotateX(Math.PI / 2);
+  topGeo.translate(0.18, -0.006, 0.02);
+
+  // Thin brushed-brass accent trim following the exact wavy contour of the wooden floor
+  const trimShape = makeOrganicShape(1.436, 1.156, 'wood');
+  const trimGeo = new THREE.ExtrudeGeometry(trimShape, {
+    depth: 0.008,
+    bevelEnabled: false,
+    curveSegments: 24,
+  });
+  trimGeo.rotateX(Math.PI / 2);
+  trimGeo.translate(0.18, -0.032, 0.02);
+
+  // Wider organic wavy cobblestone / stone-brick yard underneath the wooden floor
+  const stoneShape = makeOrganicShape(2.06, 1.54, 'stone');
+  const stoneGeo = new THREE.ExtrudeGeometry(stoneShape, {
+    depth: 0.056,
+    bevelEnabled: true,
+    bevelThickness: 0.009,
     bevelSize: 0.014,
     bevelSegments: 2,
     curveSegments: 24,
   });
-  // Rotate so extruded top surface sits cleanly at y = -0.001
-  geo.rotateX(Math.PI / 2);
-  geo.translate(0, -0.009, 0);
+  stoneGeo.rotateX(Math.PI / 2);
+  // Top of stone-brick yard sits flush at y = -0.040 right under the wooden floor
+  stoneGeo.translate(0, -0.049, 0);
 
-  // 2. Procedural high-res warm honey/oak wood plank diffuse + roughness textures
-  const size = 1024;
+  // 2. Procedural 512x512 Parquet Warm Walnut-Oak diffuse + bump + roughness maps (4x faster startup & lower VRAM)
+  const size = 512;
   const diffCanvas = document.createElement('canvas');
   diffCanvas.width = size;
   diffCanvas.height = size;
@@ -1134,156 +1338,364 @@ function createDioramaFloorAssets() {
   roughCanvas.height = size;
   const rctx = roughCanvas.getContext('2d');
 
-  // Deterministic pseudo-random helper
-  let seed = 981337;
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bctx = bumpCanvas.getContext('2d');
+
+  let seed = 981998;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
     return seed / 4294967296;
   };
 
+  // Richer warm European oak / walnut tones
   const plankPalette = [
-    [182, 114, 54],
-    [166, 98, 44],
-    [196, 128, 64],
-    [152, 87, 38],
-    [176, 108, 50],
-    [204, 138, 72],
+    [154, 96, 52],
+    [138, 82, 42],
+    [168, 108, 60],
+    [124, 72, 36],
+    [146, 90, 48],
+    [176, 118, 68],
   ];
 
-  const rows = 10;
+  // Fill base grout
+  ctx.fillStyle = '#241208';
+  ctx.fillRect(0, 0, size, size);
+  rctx.fillStyle = 'rgb(225,225,225)';
+  rctx.fillRect(0, 0, size, size);
+  bctx.fillStyle = 'rgb(40,40,40)';
+  bctx.fillRect(0, 0, size, size);
+
+  // Classic parquet chevron/staggered fine planks (16 rows x 4 staggered columns)
+  const rows = 16;
   const rowH = size / rows;
+  const cols = 4;
+  const colW = size / cols;
 
   for (let r = 0; r < rows; r++) {
     const y = r * rowH;
-    const offset = (r % 2) * (size * 0.37) + rand() * 140;
-    const cols = 3;
-    const colW = size / cols;
+    const offset = ((r % 4) * 0.25 + rand() * 0.08) * colW;
 
     for (let c = -1; c <= cols; c++) {
-      const x = c * colW + (offset % colW) - colW * 0.5;
+      const x = c * colW + offset;
       const base = plankPalette[Math.floor(rand() * plankPalette.length)];
-      const jitter = (rand() - 0.5) * 18;
+      const jitter = (rand() - 0.5) * 16;
       const cr = Math.min(255, Math.max(0, Math.round(base[0] + jitter)));
       const cg = Math.min(255, Math.max(0, Math.round(base[1] + jitter * 0.8)));
       const cb = Math.min(255, Math.max(0, Math.round(base[2] + jitter * 0.6)));
 
-      ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
-      ctx.fillRect(x, y, colW, rowH);
+      // Subtle gradient across each plank for realistic lacquered bevel sheen
+      const pGrad = ctx.createLinearGradient(x, y, x, y + rowH);
+      pGrad.addColorStop(0, `rgb(${Math.min(255, cr + 10)},${Math.min(255, cg + 8)},${Math.min(255, cb + 6)})`);
+      pGrad.addColorStop(0.5, `rgb(${cr},${cg},${cb})`);
+      pGrad.addColorStop(1, `rgb(${Math.max(0, cr - 10)},${Math.max(0, cg - 8)},${Math.max(0, cb - 6)})`);
+      ctx.fillStyle = pGrad;
+      ctx.fillRect(x + 1.5, y + 1.5, colW - 3, rowH - 3);
 
-      // Roughness per plank (satin lacquered wood: ~0.48 - 0.66)
-      const rv = Math.round(122 + rand() * 44);
+      // Satin wood roughness (0.36 - 0.56) so both lamps cast lush warm specular reflections!
+      const rv = Math.round(92 + rand() * 48);
       rctx.fillStyle = `rgb(${rv},${rv},${rv})`;
-      rctx.fillRect(x, y, colW, rowH);
+      rctx.fillRect(x + 1.5, y + 1.5, colW - 3, rowH - 3);
 
-      // Wood grain streaks
-      for (let g = 0; g < 26; g++) {
-        const gy = y + rand() * rowH;
-        const dark = rand() > 0.35;
+      // Bump height for plank face
+      const bv = Math.round(175 + rand() * 35);
+      bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      bctx.fillRect(x + 2, y + 2, colW - 4, rowH - 4);
+
+      // Fine wood grain fibers
+      for (let g = 0; g < 18; g++) {
+        const gy = y + 3 + rand() * (rowH - 6);
+        const dark = rand() > 0.38;
         ctx.strokeStyle = dark
-          ? `rgba(74, 36, 12, ${0.06 + rand() * 0.14})`
-          : `rgba(245, 198, 130, ${0.05 + rand() * 0.09})`;
-        ctx.lineWidth = 0.8 + rand() * 2.2;
+          ? `rgba(52, 24, 8, ${0.07 + rand() * 0.14})`
+          : `rgba(242, 198, 138, ${0.05 + rand() * 0.09})`;
+        ctx.lineWidth = 0.7 + rand() * 1.6;
         ctx.beginPath();
-        ctx.moveTo(x, gy);
+        ctx.moveTo(x + 2, gy);
         ctx.bezierCurveTo(
           x + colW * 0.33,
-          gy + (rand() - 0.5) * 7,
+          gy + (rand() - 0.5) * 4,
           x + colW * 0.66,
-          gy + (rand() - 0.5) * 7,
-          x + colW,
-          gy + (rand() - 0.5) * 4
+          gy + (rand() - 0.5) * 4,
+          x + colW - 2,
+          gy + (rand() - 0.5) * 3
         );
         ctx.stroke();
+
+        bctx.strokeStyle = dark ? 'rgba(130,130,130,0.35)' : 'rgba(215,215,215,0.28)';
+        bctx.lineWidth = 0.8;
+        bctx.beginPath();
+        bctx.moveTo(x + 2, gy);
+        bctx.lineTo(x + colW - 2, gy);
+        bctx.stroke();
       }
-
-      // Plank vertical end seam
-      ctx.fillStyle = 'rgba(42, 20, 8, 0.52)';
-      ctx.fillRect(x, y, 2, rowH);
-      rctx.fillStyle = 'rgb(215,215,215)';
-      rctx.fillRect(x, y, 2, rowH);
     }
-
-    // Plank horizontal seam
-    ctx.fillStyle = 'rgba(38, 18, 8, 0.58)';
-    ctx.fillRect(0, y, size, 2.2);
-    rctx.fillStyle = 'rgb(220,220,220)';
-    rctx.fillRect(0, y, size, 2.2);
   }
 
   const wMap = new THREE.CanvasTexture(diffCanvas);
   wMap.colorSpace = THREE.SRGBColorSpace;
   wMap.wrapS = THREE.RepeatWrapping;
   wMap.wrapT = THREE.RepeatWrapping;
-  wMap.repeat.set(0.42, 0.42);
+  wMap.repeat.set(0.55, 0.55);
   wMap.anisotropy = 8;
 
   const rMap = new THREE.CanvasTexture(roughCanvas);
   rMap.wrapS = THREE.RepeatWrapping;
   rMap.wrapT = THREE.RepeatWrapping;
-  rMap.repeat.set(0.42, 0.42);
+  rMap.repeat.set(0.55, 0.55);
 
-  // 3. Soft warm under-rim glow halo around the floating island
+  const bMap = new THREE.CanvasTexture(bumpCanvas);
+  bMap.wrapS = THREE.RepeatWrapping;
+  bMap.wrapT = THREE.RepeatWrapping;
+  bMap.repeat.set(0.55, 0.55);
+
+  // 3. Cozy Vintage Woven Area Rug texture under the desk & chair
+  const rugW = 512;
+  const rugH = 384;
+  const rugCanvas = document.createElement('canvas');
+  rugCanvas.width = rugW;
+  rugCanvas.height = rugH;
+  const rg = rugCanvas.getContext('2d');
+
+  // Warm deep terracotta-charcoal vintage rug base
+  rg.fillStyle = '#3c2520';
+  rg.fillRect(0, 0, rugW, rugH);
+
+  // Outer cream & muted gold geometric border
+  rg.strokeStyle = '#d6b482';
+  rg.lineWidth = 10;
+  rg.strokeRect(18, 18, rugW - 36, rugH - 36);
+  rg.strokeStyle = '#8b4631';
+  rg.lineWidth = 4;
+  rg.strokeRect(32, 32, rugW - 64, rugH - 64);
+  rg.strokeStyle = '#d6b482';
+  rg.lineWidth = 2;
+  rg.strokeRect(42, 42, rugW - 84, rugH - 84);
+
+  // Subtle woven diamond motif in center
+  rg.strokeStyle = 'rgba(214, 180, 130, 0.28)';
+  rg.lineWidth = 2;
+  for (let gx = 64; gx <= rugW - 64; gx += 48) {
+    for (let gy = 64; gy <= rugH - 64; gy += 48) {
+      rg.beginPath();
+      rg.moveTo(gx, gy - 16);
+      rg.lineTo(gx + 16, gy);
+      rg.lineTo(gx, gy + 16);
+      rg.lineTo(gx - 16, gy);
+      rg.closePath();
+      rg.stroke();
+    }
+  }
+
+  // Fine fabric weave noise
+  for (let i = 0; i < 6500; i++) {
+    const rx = rand() * rugW;
+    const ry = rand() * rugH;
+    rg.fillStyle = rand() > 0.5 ? 'rgba(255,240,215,0.05)' : 'rgba(15,8,6,0.08)';
+    rg.fillRect(rx, ry, 2, 1);
+  }
+
+  const rugMap = new THREE.CanvasTexture(rugCanvas);
+  rugMap.colorSpace = THREE.SRGBColorSpace;
+  rugMap.anisotropy = 8;
+
+  // 3B. Procedural 1024x1024 Stone-Brick / Cobblestone Patio Texture (diffuse + bump + roughness)
+  const stoneCanvas = document.createElement('canvas');
+  stoneCanvas.width = size;
+  stoneCanvas.height = size;
+  const sctx = stoneCanvas.getContext('2d');
+
+  const stoneBumpCanvas = document.createElement('canvas');
+  stoneBumpCanvas.width = size;
+  stoneBumpCanvas.height = size;
+  const sbctx = stoneBumpCanvas.getContext('2d');
+
+  // Deep weathered mortar bed
+  sctx.fillStyle = '#252322';
+  sctx.fillRect(0, 0, size, size);
+  sbctx.fillStyle = 'rgb(28,28,28)';
+  sbctx.fillRect(0, 0, size, size);
+
+  const stonePalette = [
+    [98, 94, 88],
+    [84, 80, 76],
+    [110, 104, 96],
+    [76, 74, 72],
+    [104, 96, 86],
+    [90, 88, 84],
+  ];
+
+  const stRows = 14;
+  const stRowH = size / stRows;
+  const stCols = 7;
+  const stColW = size / stCols;
+
+  for (let r = 0; r < stRows; r++) {
+    const y = r * stRowH;
+    const rowOff = (r % 2) * (stColW * 0.5);
+    for (let c = -1; c <= stCols; c++) {
+      const x = c * stColW + rowOff;
+      const base = stonePalette[Math.floor(rand() * stonePalette.length)];
+      const j = (rand() - 0.5) * 18;
+      const cr = Math.min(255, Math.max(0, Math.round(base[0] + j)));
+      const cg = Math.min(255, Math.max(0, Math.round(base[1] + j)));
+      const cb = Math.min(255, Math.max(0, Math.round(base[2] + j)));
+
+      const gap = 5;
+      const bx = x + gap;
+      const by = y + gap;
+      const bw = stColW - gap * 2;
+      const bh = stRowH - gap * 2;
+
+      const sGrad = sctx.createLinearGradient(bx, by, bx + bw, by + bh);
+      sGrad.addColorStop(0, `rgb(${Math.min(255, cr + 14)},${Math.min(255, cg + 14)},${Math.min(255, cb + 14)})`);
+      sGrad.addColorStop(0.55, `rgb(${cr},${cg},${cb})`);
+      sGrad.addColorStop(1, `rgb(${Math.max(0, cr - 16)},${Math.max(0, cg - 16)},${Math.max(0, cb - 16)})`);
+      sctx.fillStyle = sGrad;
+      sctx.fillRect(bx, by, bw, bh);
+
+      // Stone surface speckles & mineral grain
+      for (let k = 0; k < 28; k++) {
+        const px = bx + rand() * bw;
+        const py = by + rand() * bh;
+        sctx.fillStyle = rand() > 0.5 ? 'rgba(255,250,240,0.08)' : 'rgba(12,10,10,0.14)';
+        sctx.fillRect(px, py, 2 + rand() * 3, 2 + rand() * 3);
+      }
+
+      // Stone bump height
+      const bv = Math.round(170 + rand() * 55);
+      sbctx.fillStyle = `rgb(${bv},${bv},${bv})`;
+      sbctx.fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+    }
+  }
+
+  const stoneMap = new THREE.CanvasTexture(stoneCanvas);
+  stoneMap.colorSpace = THREE.SRGBColorSpace;
+  stoneMap.wrapS = THREE.RepeatWrapping;
+  stoneMap.wrapT = THREE.RepeatWrapping;
+  stoneMap.repeat.set(0.62, 0.62);
+  stoneMap.anisotropy = 8;
+
+  const stoneBumpMap = new THREE.CanvasTexture(stoneBumpCanvas);
+  stoneBumpMap.wrapS = THREE.RepeatWrapping;
+  stoneBumpMap.wrapT = THREE.RepeatWrapping;
+  stoneBumpMap.repeat.set(0.62, 0.62);
+
+  // 4. Soft warm under-rim glow halo around the floating island
   const glowCanvas = document.createElement('canvas');
   glowCanvas.width = 512;
   glowCanvas.height = 512;
   const gctx = glowCanvas.getContext('2d');
   const grad = gctx.createRadialGradient(256, 256, 130, 256, 256, 256);
   grad.addColorStop(0, 'rgba(255, 168, 72, 0.0)');
-  grad.addColorStop(0.58, 'rgba(255, 152, 56, 0.24)');
+  grad.addColorStop(0.58, 'rgba(255, 152, 56, 0.25)');
   grad.addColorStop(0.76, 'rgba(255, 128, 42, 0.14)');
   grad.addColorStop(1, 'rgba(255, 110, 32, 0.0)');
   gctx.fillStyle = grad;
   gctx.fillRect(0, 0, 512, 512);
   const gMap = new THREE.CanvasTexture(glowCanvas);
 
-  return { islandGeo: geo, woodMap: wMap, roughnessMap: rMap, glowMap: gMap };
+  return {
+    islandGeo: topGeo,
+    stoneGeo,
+    trimGeo,
+    woodMap: wMap,
+    roughnessMap: rMap,
+    bumpMap: bMap,
+    stoneMap,
+    stoneBumpMap,
+    rugMap,
+    glowMap: gMap,
+  };
 }
 
-// Procedural floating organic wooden floor island (cozy diorama style)
+// Procedural multi-tiered architectural wooden floor island on top of a wider stone-brick base + cozy woven rug
 function DioramaFloorIsland({ isNight }) {
   const glowMatRef = useRef();
   const glowMixRef = useRef(isNight ? 1 : 0);
 
-  const { islandGeo, woodMap, roughnessMap, glowMap } = useMemo(() => createDioramaFloorAssets(), []);
+  const {
+    islandGeo,
+    stoneGeo,
+    trimGeo,
+    woodMap,
+    roughnessMap,
+    bumpMap,
+    stoneMap,
+    stoneBumpMap,
+    rugMap,
+    glowMap,
+  } = useMemo(() => createDioramaFloorAssets(), []);
 
   useEffect(() => {
     return () => {
       islandGeo.dispose();
+      stoneGeo.dispose();
+      trimGeo.dispose();
       woodMap.dispose();
       roughnessMap.dispose();
+      bumpMap.dispose();
+      stoneMap.dispose();
+      stoneBumpMap.dispose();
+      rugMap.dispose();
       glowMap.dispose();
     };
-  }, [islandGeo, woodMap, roughnessMap, glowMap]);
+  }, [islandGeo, stoneGeo, trimGeo, woodMap, roughnessMap, bumpMap, stoneMap, stoneBumpMap, rugMap, glowMap]);
 
   useFrame((_, delta) => {
     const d = Math.min(delta, 0.05);
     const target = isNight ? 1 : 0;
     glowMixRef.current = THREE.MathUtils.lerp(glowMixRef.current, target, 1 - Math.exp(-3.6 * d));
     if (glowMatRef.current) {
-      glowMatRef.current.opacity = 0.85 * glowMixRef.current;
+      glowMatRef.current.opacity = 0.88 * glowMixRef.current;
     }
   });
 
   return (
-    <group position={[0.18, 0, 0.18]}>
-      {/* Main beveled wooden floor island */}
+    <group position={[0.02, 0, 0.14]}>
+      {/* Upper beveled parquet oak floor (indoor desk area) */}
       <mesh geometry={islandGeo} receiveShadow>
         <meshStandardMaterial
           map={woodMap}
           roughnessMap={roughnessMap}
-          roughness={0.82}
+          bumpMap={bumpMap}
+          bumpScale={0.008}
+          roughness={0.68}
+          metalness={0.06}
+        />
+      </mesh>
+
+      {/* Brushed brass architectural accent trim around wooden deck */}
+      <mesh geometry={trimGeo}>
+        <meshStandardMaterial color="#b0894c" roughness={0.35} metalness={0.72} />
+      </mesh>
+
+      {/* Lower wider stone-brick / cobblestone terrace slab underneath wooden floor */}
+      <mesh geometry={stoneGeo} receiveShadow>
+        <meshStandardMaterial
+          map={stoneMap}
+          bumpMap={stoneBumpMap}
+          bumpScale={0.016}
+          roughness={0.86}
           metalness={0.04}
         />
       </mesh>
 
-      {/* Subtle warm golden edge halo in Night Mode (matches diorama glow) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.042, 0]} scale={[3.75, 3.05, 1]}>
+      {/* Cozy vintage woven rug centered beneath the desk & office chair */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.16, 0.003, 0.18]} receiveShadow>
+        <planeGeometry args={[1.55, 1.15]} />
+        <meshStandardMaterial map={rugMap} roughness={0.94} metalness={0.0} />
+      </mesh>
+
+      {/* Subtle warm golden edge halo in Night Mode */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.118, 0]} scale={[4.9, 3.7, 1]}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial
           ref={glowMatRef}
           map={glowMap}
           transparent
-          opacity={isNight ? 0.85 : 0}
+          opacity={isNight ? 0.88 : 0}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
@@ -1302,20 +1714,51 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
   const rimRef = useRef();
   const spotRef = useRef();
   const bulbRef = useRef();
+  const streetBulbLeftRef = useRef();
+  const streetBulbRightRef = useRef();
+  const streetSpotRef = useRef();
   const crtSpotRef = useRef();
   const crtFillRef = useRef();
   const lapLightRef = useRef();
 
-  const { spotTarget, crtTarget } = useMemo(() => {
+  const { spotTarget, streetTarget, crtTarget, streetBulbLeftPos, streetBulbRightPos } = useMemo(() => {
     const sTarget = new THREE.Object3D();
     sTarget.position.set(0.548, 0.816, -0.148);
 
+    // Exact world-space positions of BOTH Edison bulbs inside the rotated & scaled steampunk street light!
+    const toWorldBulb = (lx, ly, lz) => {
+      const v = new THREE.Vector3(lx, ly, lz)
+        .multiplyScalar(config.streetLightScale)
+        .applyAxisAngle(new THREE.Vector3(0, 1, 0), config.streetLightRotY)
+        .add(new THREE.Vector3(config.streetLightX, config.streetLightY, config.streetLightZ));
+      return [v.x, v.y, v.z];
+    };
+    const leftPos = toWorldBulb(-0.636, 3.32, -0.001);
+    const rightPos = toWorldBulb(0.659, 3.32, -0.001);
+
+    // Aim street light downward pool across the stone yard, left desk, laptop & PC tower
+    const stTarget = new THREE.Object3D();
+    stTarget.position.set(-0.92, 0.15, 0.05);
+
     // Exact CRT screen center in world space: (0.005, 1.094, -0.008), facing +Z
-    // Aim straight forward out of the CRT glass with a gentle downward angle onto keyboard & chair
     const cTarget = new THREE.Object3D();
     cTarget.position.set(config.compX - 0.015, 0.76, config.compZ + 1.65);
-    return { spotTarget: sTarget, crtTarget: cTarget };
-  }, [config.compX, config.compZ]);
+    return {
+      spotTarget: sTarget,
+      streetTarget: stTarget,
+      crtTarget: cTarget,
+      streetBulbLeftPos: leftPos,
+      streetBulbRightPos: rightPos,
+    };
+  }, [
+    config.compX,
+    config.compZ,
+    config.streetLightX,
+    config.streetLightY,
+    config.streetLightZ,
+    config.streetLightRotY,
+    config.streetLightScale,
+  ]);
 
   const colors = useMemo(
     () => ({
@@ -1368,16 +1811,29 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
       rimRef.current.color.copy(colors.dayRim).lerp(colors.nightRim, t);
     }
 
-    // Radiating warm desk lamp: 360° shadow-casting Edison bulb + focused tabletop cone
+    // Radiating warm desk lamp (RIGHT) + balanced steampunk street light (LEFT)
     const lampEase = t * t * (3 - 2 * t);
     if (bulbRef.current) {
-      bulbRef.current.intensity = config.lampLight * 1.15 * lampEase;
+      bulbRef.current.intensity = config.lampLight * 1.1 * lampEase;
       bulbRef.current.distance = 0.4 + lampEase * 5.2;
     }
     if (spotRef.current) {
-      spotRef.current.intensity = config.lampLight * 0.95 * lampEase;
+      spotRef.current.intensity = config.lampLight * 0.9 * lampEase;
       spotRef.current.angle = 0.2 + lampEase * 0.95;
       spotRef.current.distance = 0.35 + lampEase * 3.8;
+    }
+    if (streetBulbLeftRef.current) {
+      streetBulbLeftRef.current.intensity = config.lampLight * 0.72 * lampEase;
+      streetBulbLeftRef.current.distance = 0.5 + lampEase * 4.4;
+    }
+    if (streetBulbRightRef.current) {
+      streetBulbRightRef.current.intensity = config.lampLight * 0.92 * lampEase;
+      streetBulbRightRef.current.distance = 0.5 + lampEase * 5.0;
+    }
+    if (streetSpotRef.current) {
+      streetSpotRef.current.intensity = config.lampLight * 1.15 * lampEase;
+      streetSpotRef.current.angle = 0.3 + lampEase * 0.82;
+      streetSpotRef.current.distance = 0.6 + lampEase * 5.2;
     }
 
     // CRT screen light: casts cool Win98 teal-cyan glow forward across keyboard, chair & wooden floor
@@ -1421,7 +1877,7 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
 
       <directionalLight ref={rimRef} position={[-2.4, 2.4, -2.0]} intensity={isNight ? 0.08 : 0.28} color="#9c5f3c" />
 
-      {/* 1. Primary Night Light Source: Edison Desk Lamp Bulb (360° shadow-casting warm golden light!) */}
+      {/* 1. Primary Night Light Source: Edison Desk Lamp Bulb (pointLight fill, no 6-pass cubemap shadow!) */}
       <pointLight
         ref={bulbRef}
         position={[0.548, 1.085, -0.148]}
@@ -1429,15 +1885,9 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
         distance={0.4}
         decay={1.45}
         color="#ffbc69"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0006}
-        shadow-normalBias={0.025}
-        shadow-camera-near={0.08}
-        shadow-camera-far={5.8}
       />
 
-      {/* Focused downward tabletop warm pool directly centered under the bulb */}
+      {/* Focused downward tabletop warm pool (single-pass 512px shadow map = 6x faster GPU!) */}
       <primitive object={spotTarget} />
       <spotLight
         ref={spotRef}
@@ -1449,6 +1899,48 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
         distance={0.35}
         decay={1.6}
         color="#ffd094"
+        castShadow
+        shadow-mapSize={[512, 512]}
+        shadow-bias={-0.0006}
+        shadow-normalBias={0.025}
+        shadow-camera-near={0.08}
+        shadow-camera-far={4.2}
+      />
+
+      {/* 1B. Left Counter-Balance Light Sources: Real dual Edison bulbs inside BOTH steampunk lantern cages */}
+      <pointLight
+        ref={streetBulbLeftRef}
+        position={streetBulbLeftPos}
+        intensity={0}
+        distance={0.5}
+        decay={1.5}
+        color="#ffb55c"
+      />
+      <pointLight
+        ref={streetBulbRightRef}
+        position={streetBulbRightPos}
+        intensity={0}
+        distance={0.5}
+        decay={1.45}
+        color="#ffc274"
+      />
+      <primitive object={streetTarget} />
+      <spotLight
+        ref={streetSpotRef}
+        target={streetTarget}
+        position={[streetBulbRightPos[0], streetBulbRightPos[1] - 0.08, streetBulbRightPos[2]]}
+        angle={0.3}
+        penumbra={0.9}
+        intensity={0}
+        distance={0.6}
+        decay={1.48}
+        color="#ffca82"
+        castShadow
+        shadow-mapSize={[512, 512]}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.025}
+        shadow-camera-near={0.25}
+        shadow-camera-far={6.2}
       />
 
       {/* 2. CRT Screen Light Source (projects straight forward +Z out of CRT glass onto keyboard, chair & floor) */}
@@ -1464,7 +1956,7 @@ function AnimatedSceneLighting({ isNight, powerOn, config }) {
         decay={1.55}
         color="#7ceee8"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[512, 512]}
         shadow-bias={-0.0005}
         shadow-normalBias={0.025}
         shadow-camera-near={0.12}
@@ -1502,21 +1994,23 @@ const MODEL_MANIFEST = [
   { key: 'laptop', label: 'Zennetz 90s Notebook' },
   { key: 'case', label: 'PSX PC Tower Case' },
   { key: 'plant', label: 'Ficus Elastica Tineke' },
+  { key: 'streetlight', label: 'Steampunk Street Light' },
   { key: 'painting', label: 'Framed Wall Painting' },
 ];
 
-function LoadingOverlay({ loadedModels }) {
+function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D }) {
   const { active, progress } = useProgress();
   const [hidden, setHidden] = useState(false);
 
   const loadedCount = loadedModels.size;
+  // Wait for ALL 8 3D models to finish mounting so every object is 100% visible when entering!
   const allModelsReady = loadedCount >= MODEL_MANIFEST.length && !active;
 
   useEffect(() => {
-    if (!allModelsReady) return;
+    if (!hasEntered) return;
     const id = setTimeout(() => setHidden(true), 560);
     return () => clearTimeout(id);
-  }, [allModelsReady]);
+  }, [hasEntered]);
 
   if (hidden) return null;
 
@@ -1524,14 +2018,20 @@ function LoadingOverlay({ loadedModels }) {
   const displayPct = allModelsReady ? 100 : Math.min(99, Math.max(Math.round(progress * 0.65), modelPct));
 
   return (
-    <div className={`scene-loader ${allModelsReady ? 'fade-out' : ''}`}>
+    <div
+      className={`scene-loader ${hasEntered ? 'fade-out' : ''}`}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
       <div className="window scene-loader-window">
         <div className="title-bar">
           <div className="title-bar-text">Windows 98 3D — System Boot</div>
         </div>
         <div className="window-body" style={{ padding: '14px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
-            <b style={{ fontSize: '12px' }}>Đang khởi tạo bàn làm việc 3D...</b>
+            <b style={{ fontSize: '12px' }}>
+              {allModelsReady ? 'Tất cả mô hình 3D đã sẵn sàng!' : 'Đang khởi tạo bàn làm việc 3D...'}
+            </b>
             <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '11px', fontWeight: 700 }}>
               {displayPct}%
             </span>
@@ -1551,6 +2051,44 @@ function LoadingOverlay({ loadedModels }) {
 
           <div className="progress-indicator segmented">
             <span className="progress-indicator-bar" style={{ width: `${displayPct}%` }} />
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '8px',
+              marginTop: '12px',
+              flexWrap: 'wrap',
+            }}
+          >
+            {onSwitchTo2D ? (
+              <button
+                type="button"
+                onClick={onSwitchTo2D}
+                style={{ fontSize: '11px', padding: '3px 9px' }}
+              >
+                Vào Win98 2D →
+              </button>
+            ) : (
+              <span />
+            )}
+
+            <button
+              type="button"
+              disabled={!allModelsReady}
+              onClick={onStart}
+              style={{
+                fontSize: '12px',
+                fontWeight: 'bold',
+                padding: '4px 18px',
+                minWidth: '108px',
+                cursor: allModelsReady ? 'pointer' : 'not-allowed',
+              }}
+            >
+              {allModelsReady ? '▶ START' : 'Đang tải...'}
+            </button>
           </div>
         </div>
       </div>
@@ -1575,19 +2113,21 @@ function HudClock() {
 export default function Scene3D({ onSwitchTo2D }) {
   const rootRef = useRef();
   const [focusTarget, setFocusTarget] = useState(null); // null | 'crt' | 'laptop'
+  const [hasEntered, setHasEntered] = useState(false);
   const [isNight, setIsNight] = useState(true);
   const [powerOn, setPowerOn] = useState(false);
   const [loadedModels, setLoadedModels] = useState(() => new Set());
   const [lampWave, setLampWave] = useState(null);
-  const [sfxOn, setSfxOn] = useState(() => isSfxEnabled());
-  const [bgmOn, setBgmOn] = useState(() => isBgmPlaying());
+  const [audioOn, setAudioOn] = useState(() => isBgmEnabled() || isSfxEnabled() || isBgmPlaying());
   const [isPortrait, setIsPortrait] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 768 || window.innerHeight > window.innerWidth : false
   );
   const config = DEFAULT_CONFIG;
 
   useEffect(() => {
-    const unsub = subscribeBgmState(setBgmOn);
+    const unsub = subscribeBgmState((playing) => {
+      if (playing) setAudioOn(true);
+    });
     // Start gentle ambient BGM automatically on the visitor's very first interaction (if enabled)
     const unlockBgm = () => {
       startAmbientBgm();
@@ -1611,16 +2151,12 @@ export default function Scene3D({ onSwitchTo2D }) {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const toggleBgm = () => {
-    const next = !bgmOn;
-    setBgmEnabled(next);
-    setBgmOn(next);
-  };
-
-  const toggleSfx = () => {
-    const next = !sfxOn;
-    setSfxOn(next);
+  // Unified Audio Toggle (controls both Ambient BGM & Retro SFX together)
+  const toggleAllAudio = () => {
+    const next = !audioOn;
+    setAudioOn(next);
     setSfxEnabled(next);
+    setBgmEnabled(next);
     if (next) playUiClick();
   };
 
@@ -1671,7 +2207,7 @@ export default function Scene3D({ onSwitchTo2D }) {
   return (
     <div
       ref={rootRef}
-      className="scene3d-root"
+      className={`scene3d-root ${focusTarget ? 'is-focused' : ''}`}
       style={{ backgroundColor: bgColor }}
       onClick={() => {
         // Ignore the bubbled DOM click that just triggered a 3D mesh focus!
@@ -1679,9 +2215,22 @@ export default function Scene3D({ onSwitchTo2D }) {
         if (focusTarget) setFocusTarget(null);
       }}
     >
-      <LoadingOverlay loadedModels={loadedModels} />
+      <LoadingOverlay
+        loadedModels={loadedModels}
+        hasEntered={hasEntered}
+        onStart={() => {
+          playUiClick();
+          startAmbientBgm();
+          setHasEntered(true);
+        }}
+        onSwitchTo2D={onSwitchTo2D}
+      />
 
-      {/* Subtle vintage analog film grain ("cát mờ") + soft warm vignette */}
+      {/* Subtle dreamy peripheral lens blur + vintage film grain + soft warm vignette */}
+      <div
+        className={`vintage-soft-blur-overlay ${focusTarget ? 'is-focused' : ''}`}
+        aria-hidden="true"
+      />
       <div
         className={`vintage-film-overlay ${focusTarget ? 'is-focused' : ''} ${isNight ? 'is-night' : 'is-day'}`}
         aria-hidden="true"
@@ -1714,21 +2263,40 @@ export default function Scene3D({ onSwitchTo2D }) {
             type="button"
             className={`hud-btn ${isNight ? 'active' : ''}`}
             onClick={toggleNightWithWave}
-            title="Bật / Tắt đèn (Chế độ Ngày / Đêm)"
+            aria-label={isNight ? 'Chuyển sang ban ngày' : 'Chuyển sang ban đêm'}
+            title={isNight ? 'Chế độ Ban Đêm (bấm để bật Ngày)' : 'Chế độ Ban Ngày (bấm để bật Đêm)'}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '4px 8px' }}
           >
-            {isNight ? 'NIGHT' : 'DAY'}
+            {isNight ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646Z"
+                  fill="currentColor"
+                />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" fill="currentColor" />
+                <path
+                  d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="square"
+                />
+              </svg>
+            )}
           </button>
           <button
             type="button"
-            className={`hud-btn ${bgmOn ? 'active' : ''}`}
-            onClick={toggleBgm}
-            aria-label={bgmOn ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-            title={bgmOn ? 'Nhạc nền đang phát (bấm để tắt)' : 'Bấm để bật nhạc nền du dương'}
+            className={`hud-btn ${audioOn ? 'active' : ''}`}
+            onClick={toggleAllAudio}
+            aria-label={audioOn ? 'Tắt toàn bộ âm thanh (Nhạc nền + SFX)' : 'Bật toàn bộ âm thanh (Nhạc nền + SFX)'}
+            title={audioOn ? 'Âm thanh đang bật (Nhạc nền + SFX) — bấm để tắt' : 'Âm thanh đang tắt — bấm để bật Nhạc nền + SFX'}
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '4px 8px' }}
           >
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M2 6h3l4-3v10l-4-3H2V6Z" fill="currentColor" />
-              {bgmOn ? (
+              {audioOn ? (
                 <>
                   <path d="M11 5.5c1.1.9 1.1 4.1 0 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
                   <path d="M13 3.5c2 1.8 2 7.2 0 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
@@ -1737,14 +2305,6 @@ export default function Scene3D({ onSwitchTo2D }) {
                 <path d="M11.5 5.5 15 10.5M15 5.5l-3.5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
               )}
             </svg>
-          </button>
-          <button
-            type="button"
-            className={`hud-btn ${sfxOn ? '' : 'active'}`}
-            onClick={toggleSfx}
-            title="Bật / Tắt âm thanh hiệu ứng retro"
-          >
-            {sfxOn ? 'SFX: ON' : 'SFX: OFF'}
           </button>
           <button
             type="button"
@@ -1790,14 +2350,14 @@ export default function Scene3D({ onSwitchTo2D }) {
         </button>
       </div>
 
-      {/* --- 3D Canvas (performance-tuned: dpr <= 1.5, 1024 shadows, baked ContactShadows) --- */}
+      {/* --- 3D Canvas (performance-tuned: adaptive dpr, 512px soft shadows, baked ContactShadows) --- */}
       <Canvas
         shadows
-        dpr={[1, 1.5]}
+        dpr={isPortrait ? [1, 1.25] : [1, 1.5]}
         eventSource={rootRef}
         eventPrefix="client"
         camera={{
-          position: isPortrait ? [1.85, 2.35, 4.35] : [1.35, 1.95, 2.85],
+          position: isPortrait ? [-3.1, 4.2, 8.4] : [-2.65, 3.65, 6.95],
           fov: isPortrait ? 42 : 36,
           near: 0.05,
           far: 45,
@@ -1865,6 +2425,15 @@ export default function Scene3D({ onSwitchTo2D }) {
         </Suspense>
 
         <Suspense fallback={null}>
+          <SteampunkStreetLightModel
+            config={config}
+            isNight={isNight}
+            onToggleNight={toggleNightWithWave}
+            onLoaded={markModelLoaded}
+          />
+        </Suspense>
+
+        <Suspense fallback={null}>
           <FramedPaintingModel
             config={config}
             onFocusPainting={() => trigger3dFocus('painting')}
@@ -1872,20 +2441,20 @@ export default function Scene3D({ onSwitchTo2D }) {
           />
         </Suspense>
 
-        {/* Bake soft floor contact shadow ONLY after all 6 GLB models have mounted (constant props = never re-bakes on Day/Night!) */}
+        {/* Bake soft floor contact shadow ONLY after all GLB models have mounted (constant props = never re-bakes on Day/Night!) */}
         {loadedModels.size >= MODEL_MANIFEST.length && (
           <ContactShadows
             frames={1}
             resolution={512}
-            position={[0.18, 0.002, 0.18]}
+            position={[0.04, 0.002, 0.14]}
             opacity={0.48}
-            scale={3.6}
+            scale={4.2}
             blur={1.8}
-            far={2.2}
+            far={2.4}
           />
         )}
 
-        <CameraRig focusTarget={focusTarget} config={config} isPortrait={isPortrait} />
+        <CameraRig focusTarget={focusTarget} config={config} isPortrait={isPortrait} hasEntered={hasEntered} />
       </Canvas>
     </div>
   );
@@ -1897,4 +2466,5 @@ useGLTF.preload('/models/commodore_amiga_500__computer.glb');
 useGLTF.preload('/models/zennetz_90s_notebook.glb');
 useGLTF.preload('/models/psx_computer_case.glb');
 useGLTF.preload('/models/ficus_elastica.glb?v=2');
+useGLTF.preload('/models/steampunk_street_light.glb');
 useGLTF.preload('/models/framed_painting.glb');

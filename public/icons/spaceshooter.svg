@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" fill="#000000" />
+  <!-- Crisp 1-bit pixel stars -->
+  <rect x="2" y="2" width="1" height="1" fill="#ffffff" />
+  <rect x="13" y="3" width="1" height="1" fill="#ffffff" />
+  <rect x="1" y="11" width="1" height="1" fill="#ffffff" />
+  <rect x="14" y="13" width="1" height="1" fill="#ffffff" />
+  <!-- Pixel laser shot -->
+  <rect x="7" y="1" width="2" height="2" fill="#ffffff" />
+  <!-- Classic B&W pixel starfighter -->
+  <rect x="7" y="4" width="2" height="2" fill="#ffffff" />
+  <rect x="6" y="6" width="4" height="2" fill="#ffffff" />
+  <rect x="4" y="8" width="8" height="2" fill="#ffffff" />
+  <rect x="2" y="10" width="12" height="2" fill="#ffffff" />
+  <rect x="2" y="12" width="2" height="1" fill="#ffffff" />
+  <rect x="6" y="12" width="4" height="1" fill="#ffffff" />
+  <rect x="12" y="12" width="2" height="1" fill="#ffffff" />
+  <!-- Cockpit cutout -->
+  <rect x="7" y="7" width="2" height="2" fill="#000000" />
+  <!-- Thruster pixel -->
+  <rect x="7" y="14" width="2" height="1" fill="#ffffff" />
+</svg>

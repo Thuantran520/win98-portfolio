@@ -4,6 +4,7 @@ import './Taskbar.css';
 export default function Taskbar({
   apps,
   activeAppId,
+  isFullscreen2D = false,
   isMenuOpen,
   setIsMenuOpen,
   onToggleApp,
@@ -79,7 +80,11 @@ export default function Taskbar({
               </button>
               <button type="button" className="menu-item" onClick={() => handleOpenApp('snake')}>
                 <img src="/icons/snake.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
-                Snake 98 (2D)
+                Snake 98 (Cổ điển)
+              </button>
+              <button type="button" className="menu-item" onClick={() => handleOpenApp('spaceshooter')}>
+                <img src="/icons/spaceshooter.svg" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
+                Space Pixel (Bắn Máy Bay)
               </button>
               <button type="button" className="menu-item" onClick={() => handleOpenApp('chess')}>
                 <img src="/icons/chess.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
@@ -131,6 +136,17 @@ export default function Taskbar({
             )
         )}
       </div>
+
+      {isFullscreen2D && onPowerOff && (
+        <button
+          type="button"
+          className="taskbar-3d-mobile-btn"
+          onClick={onPowerOff}
+          title="Quay lại bàn làm việc 3D"
+        >
+          ← 3D
+        </button>
+      )}
 
       <div className="status-bar clock-container">{timeText}</div>
     </div>
