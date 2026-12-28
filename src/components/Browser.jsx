@@ -920,7 +920,11 @@ export default function Browser() {
                       <img src="/icons/certificate.png" alt="" width="20" height="20" style={{ imageRendering: 'pixelated', flexShrink: 0 }} />
                       <div>
                         <b>Tin học MOS</b> (<a href="https://verify.certiport.com" target="_blank" rel="noopener noreferrer">verify.certiport.com</a>)
-                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>Word 2019 (1000/1000 · nBuG-uTbz) · Excel 2019 (981/1000 · wEA2X-48X9) · PPT 2016 (w9wqV-FMpS)</div>
+                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>
+                          <a href="/certificates/mos-word-2019.pdf" target="_blank" rel="noopener noreferrer">Word 2019 (1000/1000 · nBuG-uTbz)</a> ·{' '}
+                          <a href="/certificates/mos-excel-2019.pdf" target="_blank" rel="noopener noreferrer">Excel 2019 (981/1000 · wEA2X-48X9)</a> ·{' '}
+                          <a href="/certificates/mos-powerpoint-2016.pdf" target="_blank" rel="noopener noreferrer">PPT 2016 (w9wqV-FMpS)</a>
+                        </div>
                       </div>
                     </div>
                     <div className="about-cert-badge">
