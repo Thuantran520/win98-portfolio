@@ -13,19 +13,58 @@ const SECTIONS = [
 
 const FEATURED_PROJECTS = [
   {
-    kicker: 'HỆ THỐNG & BẢO MẬT · RUST · 2025–2026',
+    kicker: 'HỆ THỐNG & MẠNG · RUST · 2026',
     status: 'ACTIVE',
-    title: 'PC Shield — Giám Sát Mạng & Chống ARP Spoofing',
+    title: 'RMD — Ứng dụng điều khiển máy tính từ xa (Remote Desktop)',
     summary:
-      'Công cụ hệ thống viết bằng Rust giúp theo dõi gói tin mạng theo thời gian thực, phát hiện sớm tấn công ARP Spoofing với hiệu năng cao và an toàn bộ nhớ tuyệt đối.',
+      'Phần mềm điều khiển máy tính từ xa độ trễ thấp trên Windows 10/11 viết bằng Rust, thu màn hình qua DirectX 11/DXGI và truyền tải qua WebTransport/QUIC.',
     highlights: [
-      'Phân tích gói tin ARP thời gian thực với độ trễ cực thấp',
-      'Cảnh báo ngay khi phát hiện địa chỉ MAC giả mạo trong mạng LAN',
-      'Tối ưu bộ nhớ bằng Rust, không phụ thuộc runtime nặng',
+      'Thu hình qua DirectX 11 / DXGI Desktop Duplication, truyền qua WebTransport / QUIC over UDP (IPv4/IPv6, Relay P2P)',
+      'Đồng bộ 60Hz–240Hz+, TrueColor 4:4:4, Relative Pointer Lock cho game 3D, ký số Authenticode + SHA-256',
+      'Tích hợp overlay OCR & dịch phụ đề game thời gian thực (PaddleOCR v4, SQLite, LLM API)',
     ],
-    tags: ['Rust', 'Networking', 'ARP Security', 'CLI'],
-    url: 'https://github.com/Thuantran520',
+    tags: ['Rust', 'DXGI', 'WebTransport', 'QUIC', 'Electron'],
+    url: 'https://github.com/Thuantran520/RMD-Releases',
     lead: true,
+  },
+  {
+    kicker: 'MÃ NGUỒN MỞ · TYPESCRIPT + WEBHID · 2026',
+    status: 'ACTIVE',
+    title: 'OpenMouse-Project — Đóng góp mã nguồn mở',
+    summary:
+      'Thành viên & Contributor trên OpenMouse-Project: phân tích giao thức thiết bị và xây dựng giao diện điều khiển chuột/bàn phím gaming trực tiếp trên trình duyệt qua WebHID.',
+    highlights: [
+      'PR #1963 & #2177 (Merged): Thêm artwork, UI điều khiển, đèn receiver & DPI lighting cho chuột Attack Shark V2 Air',
+      'PR #2253 (Open, 7/7 checks pass): Hỗ trợ bàn phím cơ Dareu EK75 PRO (keymap editor, lighting preview, macro studio, USB bridge)',
+    ],
+    tags: ['TypeScript', 'WebHID', 'Open Source'],
+    url: 'https://github.com/OpenMouse-Project/openmouse',
+  },
+  {
+    kicker: 'BACKEND & E-COMMERCE · C# / ASP.NET CORE 8 · 2026',
+    status: 'SHIPPED',
+    title: 'DuThuyenVietAPI — Hệ thống Web API đặt du thuyền',
+    summary:
+      'Hệ thống RESTful API đặt du thuyền & khách sạn cao cấp xây dựng bằng ASP.NET Core 8.0, Entity Framework Core 8 và SQL Server.',
+    highlights: [
+      'Xác thực Identity + JWT Bearer, phân quyền RBAC 7 vai trò và chống brute-force',
+      'Tích hợp thanh toán kép VNPAY Sandbox (HMAC-SHA512/IPN/QueryDR), PayPal REST API v2 và vé điện tử QR',
+    ],
+    tags: ['C#', 'ASP.NET Core 8', 'SQL Server', 'JWT'],
+    url: 'https://github.com/Thuantran520/DuThuyenVietAPI',
+  },
+  {
+    kicker: 'NHÚNG & IOT · ESP32-S3 · 2026',
+    status: 'SHIPPED',
+    title: 'IOT-Smarthome — Hệ thống nhà thông minh ESP32-S3',
+    summary:
+      'Hệ thống nhà thông minh chạy trên vi điều khiển YD-ESP32-S3-N16R8 kết nối cảm biến môi trường, Web Dashboard thời gian thực và cảnh báo Telegram Bot.',
+    highlights: [
+      'Đọc cảm biến DHT11, LDR 5528, chạy chế độ AUTO/MANUAL, lưu lịch NTP (GMT+7) vào Flash NVS',
+      'Web Dashboard lưu trữ SQLite và gửi cảnh báo an ninh tức thì qua Telegram Bot',
+    ],
+    tags: ['ESP32-S3', 'C/C++', 'SQLite', 'IoT'],
+    url: 'https://github.com/Thuantran520/IOT-Smarthome',
   },
   {
     kicker: 'WEB 3D · REACT + THREE.JS · 2026',
@@ -37,47 +76,21 @@ const FEATURED_PROJECTS = [
       'Tích hợp Three.js / React Three Fiber với chế độ Ngày/Đêm & kính CRT 3D',
       'Đầy đủ Terminal DOS, Explorer GitHub API, Báo Portfolio & 5 game retro',
     ],
-    tags: ['React 19', 'Three.js', 'R3F', '98.css'],
+    tags: ['React', 'Three.js', 'R3F', '98.css'],
     url: 'https://github.com/Thuantran520/win98-portfolio',
   },
   {
-    kicker: 'TỰ ĐỘNG HÓA · PYTHON · 2025',
+    kicker: 'BACKEND & CONCURRENCY · REDIS · 2026',
     status: 'SHIPPED',
-    title: 'Sync Schedule Tool',
+    title: 'Website Đặt Vé Xem Phim',
     summary:
-      'Tự động thu thập và đồng bộ lịch học từ cổng thông tin sinh viên NTTU và VUS, giảm thao tác kiểm tra thủ công mỗi tuần.',
+      'Hệ thống đặt vé xem phim trực tuyến phát triển theo quy trình Agile/Scrum (vai trò Scrum Master / Backend Dev).',
     highlights: [
-      'Tự động đăng nhập, bóc tách thời khóa biểu và xuất định dạng gọn gàng',
-      'Chạy định kỳ nhanh chóng qua CLI',
+      'Xử lý tranh chấp đặt ghế đồng thời (race condition / concurrency) bằng Redis',
+      'Tích hợp cổng thanh toán trực tuyến MoMo và VNPay',
     ],
-    tags: ['Python', 'Scraping', 'Automation'],
-    url: 'https://github.com/Thuantran520',
-  },
-  {
-    kicker: 'ỨNG DỤNG QUẢN LÝ · C# · 2025',
-    status: 'SHIPPED',
-    title: 'QuanLyKhachSan',
-    summary:
-      'Hệ thống quản lý đặt phòng, khách hàng và hóa đơn khách sạn xây dựng cùng đồng đội theo mô hình phân lớp rõ ràng.',
-    highlights: [
-      'Quản lý trạng thái phòng, check-in/check-out và thống kê doanh thu',
-      'Phát triển theo nhóm với quy trình Git bài bản',
-    ],
-    tags: ['C#', 'Desktop App', 'SQL'],
-    url: 'https://github.com/Thuantran520',
-  },
-  {
-    kicker: 'MOBILE · FLUTTER · 2025',
-    status: 'SHIPPED',
-    title: 'Android Student Planner',
-    summary:
-      'Ứng dụng lập kế hoạch học tập và quản lý deadline cho sinh viên với giao diện trực quan, dễ theo dõi tiến độ.',
-    highlights: [
-      'Nhắc lịch bài tập, chia môn học và theo dõi mục tiêu học kỳ',
-      'Giao diện mượt trên Android',
-    ],
-    tags: ['Flutter', 'Dart', 'Mobile'],
-    url: 'https://github.com/Thuantran520',
+    tags: ['JavaScript', 'Redis', 'MoMo/VNPay'],
+    url: 'https://github.com/Thuantran520/website-mua-ve-xem-phim',
   },
 ];
 
@@ -626,7 +639,7 @@ export default function Browser() {
 
                 <div style={{ textAlign: 'center', fontSize: '11px', color: '#555', marginTop: '18px' }}>
                   Gợi ý nhanh:{' '}
-                  {['PC Shield', 'Rust', 'Windows 98', 'React', 'Three.js'].map((kw) => (
+                  {['RMD', 'Rust', 'OpenMouse', 'React', 'Three.js'].map((kw) => (
                     <button
                       key={kw}
                       type="button"
@@ -824,7 +837,7 @@ export default function Browser() {
                         <li><b>Chuyên ngành:</b> Software Engineering</li>
                         <li><b>Định hướng:</b> Backend · Automation · AI</li>
                         <li><b>Ngôn ngữ:</b> Python, C++, JS, Rust, C#</li>
-                        <li><b>Chứng chỉ:</b> MOS · Google Certificate</li>
+                        <li><b>Chứng chỉ:</b> MOS (Word/Excel/PPT) · Google Cloud Badges</li>
                         <li><b>GitHub:</b> @Thuantran520</li>
                       </ul>
                     </div>
@@ -906,19 +919,19 @@ export default function Browser() {
                     <div className="about-cert-badge">
                       <img src="/icons/certificate.png" alt="" width="20" height="20" style={{ imageRendering: 'pixelated', flexShrink: 0 }} />
                       <div>
-                        <b>Tin học MOS</b> (Microsoft Office Specialist)
-                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>Chứng nhận kỹ năng tin học văn phòng chuẩn quốc tế</div>
+                        <b>Tin học MOS</b> (<a href="https://verify.certiport.com" target="_blank" rel="noopener noreferrer">verify.certiport.com</a>)
+                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>Word 2019 (1000/1000 · nBuG-uTbz) · Excel 2019 (981/1000 · wEA2X-48X9) · PPT 2016 (w9wqV-FMpS)</div>
                       </div>
                     </div>
                     <div className="about-cert-badge">
                       <img src="/icons/google.png" alt="" width="20" height="20" style={{ imageRendering: 'pixelated', flexShrink: 0 }} />
                       <div>
-                        <b>Chứng chỉ Google</b> (Google Certificate)
-                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>Hoàn thành chương trình đào tạo của Google</div>
+                        <b>Google Cloud Skill Badges</b> (<a href="https://www.credly.com/users/thu-n-tr-n.b60b6dc9" target="_blank" rel="noopener noreferrer">Credly ↗</a>)
+                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>Set Up a Google Cloud Network (12/2026) · Implementing Cloud Load Balancing (11/2025)</div>
                       </div>
                     </div>
                     <div style={{ fontSize: '11px', fontStyle: 'italic', color: '#57534e' }}>
-                      * Mở ứng dụng <b>Certificates.exe</b> ngoài Desktop để xem chi tiết &amp; cập nhật các chứng chỉ sắp tới.
+                      * Mở ứng dụng <b>Certificates.exe</b> ngoài Desktop để xem chi tiết &amp; mở link xác thực từng chứng chỉ.
                     </div>
                   </div>
                 </div>
@@ -936,7 +949,7 @@ export default function Browser() {
 
                 {/* Bộ lọc nhanh theo công nghệ */}
                 <div className="ie-filter-bar">
-                  {['ALL', 'Rust', 'React', 'Python', 'C#', 'Flutter'].map((tag) => (
+                  {['ALL', 'Rust', 'TypeScript', 'C#', 'ESP32-S3', 'React'].map((tag) => (
                     <button
                       key={tag}
                       type="button"

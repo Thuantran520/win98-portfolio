@@ -29,11 +29,11 @@ const VIRTUAL_FS = {
       ],
       'RESUME.TXT': [
         '=== TOM TAT DU AN TIEU BIEU ===',
-        '1. PC Shield (Rust)             - Giam sat mang & chong ARP Spoofing',
-        '2. Win98 3D Portfolio (React)   - Ban lam viec 3D + HDH Win98',
-        '3. Sync Schedule Tool (Python)  - Dong bo lich hoc NTTU & VUS',
-        '4. QuanLyKhachSan (C# / SQL)    - He thong quan ly khach san',
-        '5. Android Student Planner      - Ung dung lap ke hoach sinh vien',
+        '1. RMD (Rust / WebTransport)    - Remote Desktop do tre thap (Windows 10/11)',
+        '2. OpenMouse-Project (WebHID)   - Dong gop ma nguon mo (PR #1963, #2177, #2253)',
+        '3. DuThuyenVietAPI (C# / SQL)   - Web API dat du thuyen ASP.NET Core 8.0',
+        '4. IOT-Smarthome (ESP32-S3)     - Nha thong minh + Web Dashboard + Telegram',
+        '5. Win98 3D Portfolio (React)   - Ban lam viec 3D + HDH Win98',
       ],
       'README.TXT': [
         'Chao mung ban den voi Windows 98 MS-DOS Prompt!',
@@ -45,9 +45,10 @@ const VIRTUAL_FS = {
   'C:\\USERS\\THUAN\\PROJECTS': {
     dirs: [],
     files: {
-      'PC_SHIELD.TXT': ['PC Shield (Rust): Phat hien tan cong ARP Spoofing thoi gian thuc trong mang LAN.'],
+      'RMD.TXT': ['RMD (Rust): Remote Desktop su dung DXGI Desktop Duplication & WebTransport/QUIC.'],
+      'OPENMOUSE.TXT': ['OpenMouse-Project (TypeScript/WebHID): Ho tro Attack Shark V2 Air & Dareu EK75 PRO.'],
       'WIN98_3D.TXT': ['Win98 3D Portfolio: React 19 + Three.js + 98.css + WebAudio SFX.'],
-      'SYNC_TOOL.TXT': ['Sync Schedule Tool (Python): Tu dong thu thap & dong bo lich hoc NTTU/VUS.'],
+      'IOT_SMARTHOME.TXT': ['IOT-Smarthome (ESP32-S3): Cam bien DHT11/LDR, NTP GMT+7, SQLite & Telegram Bot.'],
     },
   },
   'C:\\USERS\\THUAN\\GAMES': {
