@@ -422,9 +422,9 @@ export default function CertificatesApp() {
           style={{
             flexGrow: 1,
             minWidth: 0,
-            background: '#e5e7eb',
+            background: '#2b2620',
             border: '2px inset #808080',
-            padding: '10px',
+            padding: '12px',
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
@@ -440,11 +440,12 @@ export default function CertificatesApp() {
                 height: activeCert.verifyUrl?.endsWith('.pdf') ? '100%' : 'auto',
                 display: 'flex',
                 flexDirection: 'column',
-                background: '#ffffff',
-                color: '#111111',
-                border: '2px solid #1e293b',
+                background: '#faf6ec',
+                color: '#1b1712',
+                border: '4px double #7c5c22',
+                outline: '2px solid #c5a059',
                 padding: '16px 20px',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.12)',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.55)',
                 textAlign: 'left',
               }}
             >
@@ -456,7 +457,7 @@ export default function CertificatesApp() {
                     width: '100%',
                     maxHeight: '240px',
                     objectFit: 'contain',
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #b89b5e',
                     marginBottom: '12px',
                     background: '#fff',
                   }}
@@ -464,31 +465,40 @@ export default function CertificatesApp() {
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
-                <div>
-                  <div
-                    style={{
-                      fontSize: '10.5px',
-                      letterSpacing: '1.2px',
-                      textTransform: 'uppercase',
-                      color: '#1d4ed8',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {activeCert.category} · {activeCert.date}
-                  </div>
-                  <h3
-                    style={{
-                      margin: '3px 0 4px',
-                      fontFamily: 'Arial, "Segoe UI", sans-serif',
-                      fontSize: '18px',
-                      fontWeight: 700,
-                      color: '#000',
-                    }}
-                  >
-                    {activeCert.title}
-                  </h3>
-                  <div style={{ fontSize: '12.5px', color: '#333', marginBottom: '6px' }}>
-                    Cấp cho <b>Trần Phan Minh Thuận</b> · {activeCert.issuer}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <img
+                    src="/icons/certificate.png"
+                    alt=""
+                    width="32"
+                    height="32"
+                    style={{ imageRendering: 'pixelated', flexShrink: 0 }}
+                  />
+                  <div>
+                    <div
+                      style={{
+                        fontSize: '10px',
+                        letterSpacing: '1.8px',
+                        textTransform: 'uppercase',
+                        color: '#7c5c22',
+                        fontWeight: 'bold',
+                      }}
+                    >
+                      CERTIFICATE OF ACHIEVEMENT · {activeCert.date}
+                    </div>
+                    <h3
+                      style={{
+                        margin: '2px 0 3px',
+                        fontFamily: "'Playfair Display', Georgia, serif",
+                        fontSize: '18px',
+                        fontWeight: 700,
+                        color: '#111',
+                      }}
+                    >
+                      {activeCert.title}
+                    </h3>
+                    <div style={{ fontSize: '12px', color: '#444' }}>
+                      Cấp cho <b>Trần Phan Minh Thuận</b> · {activeCert.issuer}
+                    </div>
                   </div>
                 </div>
 
@@ -498,11 +508,9 @@ export default function CertificatesApp() {
                     onClick={() => window.open(activeCert.verifyUrl, '_blank', 'noopener,noreferrer')}
                     style={{
                       minWidth: 'auto',
-                      padding: '5px 12px',
-                      fontSize: '12px',
+                      padding: '4px 12px',
+                      fontSize: '11.5px',
                       fontWeight: 'bold',
-                      background: '#000080',
-                      color: '#fff',
                       cursor: 'pointer',
                     }}
                   >
@@ -512,7 +520,7 @@ export default function CertificatesApp() {
               </div>
 
               {activeCert.summary && (
-                <p style={{ fontSize: '12.5px', lineHeight: 1.45, color: '#222', margin: '4px 0 8px' }}>
+                <p style={{ fontSize: '12px', lineHeight: 1.45, color: '#2b251c', margin: '8px 0' }}>
                   {activeCert.summary}
                 </p>
               )}
@@ -526,10 +534,10 @@ export default function CertificatesApp() {
                   flexWrap: 'wrap',
                   paddingTop: '6px',
                   marginBottom: activeCert.verifyUrl?.endsWith('.pdf') ? '8px' : '0',
-                  borderTop: '1px solid #cbd5e1',
+                  borderTop: '1px solid #d7c7a0',
                 }}
               >
-                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '11px', color: '#333' }}>
+                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '11px', color: '#555' }}>
                   ID: <b>{activeCert.credentialId}</b>
                 </span>
                 {activeCert.skills?.length > 0 && (
@@ -540,9 +548,9 @@ export default function CertificatesApp() {
                         style={{
                           fontSize: '10.5px',
                           padding: '1px 6px',
-                          border: '1px solid #94a3b8',
-                          background: '#f1f5f9',
-                          fontWeight: 600,
+                          border: '1px solid #9c7d3c',
+                          background: '#f3ead3',
+                          fontWeight: 'bold',
                         }}
                       >
                         {s}
@@ -568,15 +576,15 @@ export default function CertificatesApp() {
                   style={{
                     width: '100%',
                     flexGrow: 1,
-                    minHeight: '260px',
-                    border: '1px solid #94a3b8',
-                    background: '#f8fafc',
+                    minHeight: '250px',
+                    border: '2px inset #b89b5e',
+                    background: '#fff',
                   }}
                 />
               )}
             </div>
           ) : (
-            <div style={{ color: '#333', fontSize: '12.5px' }}>Chọn một chứng chỉ ở danh sách bên trái để xem chi tiết.</div>
+            <div style={{ color: '#ccc', fontSize: '12.5px' }}>Chọn một chứng chỉ ở danh sách bên trái để xem chi tiết.</div>
           )}
         </div>
       </div>
