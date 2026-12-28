@@ -1998,7 +1998,7 @@ const MODEL_MANIFEST = [
   { key: 'painting', label: 'Framed Wall Painting' },
 ];
 
-function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D }) {
+function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwitchToReader }) {
   const { active, progress } = useProgress();
   const [hidden, setHidden] = useState(false);
 
@@ -2063,7 +2063,7 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D }) {
               flexWrap: 'wrap',
             }}
           >
-            {onSwitchTo2D ? (
+            {onSwitchTo2D && (
               <button
                 type="button"
                 onClick={onSwitchTo2D}
@@ -2071,8 +2071,15 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D }) {
               >
                 Vào Win98 2D →
               </button>
-            ) : (
-              <span />
+            )}
+            {onSwitchToReader && (
+              <button
+                type="button"
+                onClick={onSwitchToReader}
+                style={{ fontSize: '11px', padding: '3px 9px' }}
+              >
+                Đọc Nhanh (Bài Báo) →
+              </button>
             )}
 
             <button
@@ -2110,7 +2117,7 @@ function HudClock() {
   return <div className="hud-badge">{clock}</div>;
 }
 
-export default function Scene3D({ onSwitchTo2D }) {
+export default function Scene3D({ onSwitchTo2D, onSwitchToReader }) {
   const rootRef = useRef();
   const [focusTarget, setFocusTarget] = useState(null); // null | 'crt' | 'laptop'
   const [hasEntered, setHasEntered] = useState(false);
@@ -2224,6 +2231,7 @@ export default function Scene3D({ onSwitchTo2D }) {
           setHasEntered(true);
         }}
         onSwitchTo2D={onSwitchTo2D}
+        onSwitchToReader={onSwitchToReader}
       />
 
       {/* Subtle dreamy peripheral lens blur + vintage film grain + soft warm vignette */}
@@ -2317,6 +2325,17 @@ export default function Scene3D({ onSwitchTo2D }) {
           >
             2D FULL
           </button>
+          <button
+            type="button"
+            className="hud-btn"
+            onClick={() => {
+              playUiClick();
+              onSwitchToReader?.();
+            }}
+            title="Chế độ đọc nhanh dạng bài báo"
+          >
+            BÀI BÁO
+          </button>
         </div>
       </div>
 
@@ -2347,6 +2366,16 @@ export default function Scene3D({ onSwitchTo2D }) {
           }}
         >
           Mở Win98 2D Toàn Màn Hình
+        </button>
+        <button
+          type="button"
+          className="hud-btn"
+          onClick={() => {
+            playUiClick();
+            onSwitchToReader?.();
+          }}
+        >
+          Đọc Nhanh (Bài Báo)
         </button>
       </div>
 
