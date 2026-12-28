@@ -179,9 +179,11 @@ function DeskModel({ isNight, onToggleNight, chairRotY, config, onFocusPhoto, on
       book2Pivot.userData.arranged = true;
     }
 
-    // 3. Re-pivot both personal photo frames at tabletop height (y = 816mm) so scaling stays flush on the desk
-    photo2PivotRef.current = wrapPivot('Photography_Type2', 816);
-    photo1PivotRef.current = wrapPivot('Photography_Type1', 816);
+    // 3. Hide personal photo frames on the desk
+    const photo1Node = scene.getObjectByName('Photography_Type1');
+    const photo2Node = scene.getObjectByName('Photography_Type2');
+    if (photo1Node) photo1Node.visible = false;
+    if (photo2Node) photo2Node.visible = false;
   }, [scene, onLoaded]);
 
   // Live-update photo frame transforms from config sliders
