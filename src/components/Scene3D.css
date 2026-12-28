@@ -453,7 +453,13 @@
 .scene-loader-window {
   width: 470px;
   max-width: 94vw;
+  font-family: "Segoe UI", Arial, sans-serif;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.scene-loader-window .window-body,
+.scene-loader-window button {
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
 .loader-hero {
