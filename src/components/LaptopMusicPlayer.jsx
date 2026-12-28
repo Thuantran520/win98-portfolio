@@ -67,6 +67,7 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [autoPlayOnLoad, setAutoPlayOnLoad] = useState(false);
   const [volume, setVolume] = useState(75);
   const [isMuted, setIsMuted] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -104,18 +105,31 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
   }, [volume, isMuted, currentTrack.id, isPlaying]);
 
   const selectTrack = (idx) => {
+    setAutoPlayOnLoad(true);
     setCurrentIndex(idx);
     setIsPlaying(true);
   };
 
   const handlePrev = () => {
+    setAutoPlayOnLoad(true);
     setCurrentIndex((i) => (i - 1 + playlist.length) % playlist.length);
     setIsPlaying(true);
   };
 
   const handleNext = () => {
+    setAutoPlayOnLoad(true);
     setCurrentIndex((i) => (i + 1) % playlist.length);
     setIsPlaying(true);
+  };
+
+  const handleTogglePlayPause = () => {
+    if (isPlaying) {
+      postYtCommand('pauseVideo');
+      setIsPlaying(false);
+    } else {
+      postYtCommand('playVideo');
+      setIsPlaying(true);
+    }
   };
 
   const handleAddLink = (e) => {
@@ -135,14 +149,15 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
     const nextList = [newTrack, ...playlist.filter((t) => t.id !== id)];
     setPlaylist(nextList);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(nextList));
+    setAutoPlayOnLoad(true);
     setCurrentIndex(0);
     setIsPlaying(true);
     setLinkInput('');
   };
 
-  const embedUrl = isPlaying
-    ? `https://www.youtube.com/embed/${currentTrack.id}?autoplay=1&enablejsapi=1&rel=0&fs=1`
-    : `https://www.youtube.com/embed/${currentTrack.id}?enablejsapi=1&rel=0&fs=1`;
+  const embedUrl = `https://www.youtube.com/embed/${currentTrack.id}?enablejsapi=1&rel=0&fs=1${
+    autoPlayOnLoad ? '&autoplay=1' : ''
+  }`;
 
   return (
     <div
@@ -185,7 +200,7 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
       <div className="ytm-player-box">
         <iframe
           ref={iframeRef}
-          key={`${currentTrack.id}-${isPlaying ? 'play' : 'idle'}`}
+          key={currentTrack.id}
           src={embedUrl}
           title={currentTrack.title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
@@ -227,10 +242,10 @@ export default function LaptopMusicPlayer({ isFocused, onFocusLaptop }) {
           <button
             type="button"
             className="ytm-btn"
-            onClick={() => setIsPlaying((p) => !p)}
-            title="Phát / Dừng"
+            onClick={handleTogglePlayPause}
+            title="Phát / Tạm dừng"
           >
-            {isPlaying ? 'STOP' : 'PLAY'}
+            {isPlaying ? 'PAUSE' : 'PLAY'}
           </button>
           <button type="button" className="ytm-btn" onClick={handleNext} title="Bài tiếp">
             &gt;|
