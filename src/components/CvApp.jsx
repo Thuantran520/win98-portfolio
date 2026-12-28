@@ -32,11 +32,10 @@ export default function CvApp() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <img
-            src="/icons/certificate.png"
+            src="/icons/cv.svg"
             alt=""
             width="18"
             height="18"
-            style={{ imageRendering: 'pixelated' }}
           />
           <b style={{ fontSize: '12px', color: '#000' }}>CV_TranPhanMinhThuan.pdf</b>
           <span style={{ fontSize: '11px', color: '#444' }}>(1 trang A4)</span>

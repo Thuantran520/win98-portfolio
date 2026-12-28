@@ -55,7 +55,7 @@ export default function Desktop({ onPowerOff, isFullscreen2D = false }) {
     { id: 'projects', title: 'My Projects.folder', icon: '/icons/projects.png', isOpen: true, isMinimized: true, isMaximized: false, zIndex: 1 },
     { id: 'browser', title: 'Internet Explorer', icon: '/icons/browser.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'certificates', title: 'Certificates.exe', icon: '/icons/certificate.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
-    { id: 'cv', title: 'CV_MinhThuan.pdf', icon: '/icons/certificate.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
+    { id: 'cv', title: 'CV_MinhThuan.pdf', icon: '/icons/cv.svg', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'contact', title: 'Contact.exe', icon: '/icons/mail.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'minesweeper', title: 'Minesweeper.exe', icon: '/icons/minesweeper.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },
     { id: 'wordle', title: 'Wordle.exe', icon: '/icons/wordle.png', isOpen: false, isMinimized: false, isMaximized: false, zIndex: 0 },

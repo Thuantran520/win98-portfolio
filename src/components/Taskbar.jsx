@@ -63,7 +63,7 @@ export default function Taskbar({
                 Chứng chỉ (Certificates)
               </button>
               <button type="button" className="menu-item" onClick={() => handleOpenApp('cv')}>
-                <img src="/icons/certificate.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
+                <img src="/icons/cv.svg" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle' }} />
                 Tải CV (PDF)
               </button>
               <button type="button" className="menu-item" onClick={() => handleOpenApp('contact')}>
