@@ -934,6 +934,20 @@ export default function Browser() {
                         <div style={{ fontSize: '10.5px', color: '#57534e' }}>Set Up a Google Cloud Network (12/2026) · Implementing Cloud Load Balancing (11/2025)</div>
                       </div>
                     </div>
+                    <div className="about-cert-badge">
+                      <img src="/icons/certificate.png" alt="" width="20" height="20" style={{ imageRendering: 'pixelated', flexShrink: 0 }} />
+                      <div>
+                        <b>freeCodeCamp &amp; Programming Hub</b>
+                        <div style={{ fontSize: '10.5px', color: '#57534e' }}>
+                          <a href="https://www.freecodecamp.org/certification/minhthuan/responsive-web-design" target="_blank" rel="noopener noreferrer">Responsive Web Design</a> ·{' '}
+                          <a href="/certificates/ph-cpp.pdf" target="_blank" rel="noopener noreferrer">C++</a> ·{' '}
+                          <a href="/certificates/ph-python3.pdf" target="_blank" rel="noopener noreferrer">Python 3</a> ·{' '}
+                          <a href="/certificates/ph-ethical-hacking.pdf" target="_blank" rel="noopener noreferrer">Ethical Hacking</a> ·{' '}
+                          <a href="/certificates/ph-it-basics.pdf" target="_blank" rel="noopener noreferrer">IT Basics</a> ·{' '}
+                          <a href="/certificates/ph-chatgpt.pdf" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+                        </div>
+                      </div>
+                    </div>
                     <div style={{ fontSize: '11px', fontStyle: 'italic', color: '#57534e' }}>
                       * Mở ứng dụng <b>Certificates.exe</b> ngoài Desktop để xem chi tiết &amp; mở link xác thực từng chứng chỉ.
                     </div>

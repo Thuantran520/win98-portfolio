@@ -270,6 +270,38 @@ export default function NewspaperMode({ onSwitchTo2D, onSwitchTo3D }) {
                 Xem bằng chứng Credly ↗
               </a>
             </li>
+            <li>
+              <b>freeCodeCamp:</b>{' '}
+              <a
+                href="https://www.freecodecamp.org/certification/minhthuan/responsive-web-design"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Responsive Web Design ↗
+              </a>
+            </li>
+            <li>
+              <b>Programming Hub (09/2025):</b>{' '}
+              <a href="/certificates/ph-cpp.pdf" target="_blank" rel="noopener noreferrer">
+                C++ ↗
+              </a>{' '}
+              ·{' '}
+              <a href="/certificates/ph-python3.pdf" target="_blank" rel="noopener noreferrer">
+                Python 3 ↗
+              </a>{' '}
+              ·{' '}
+              <a href="/certificates/ph-ethical-hacking.pdf" target="_blank" rel="noopener noreferrer">
+                Ethical Hacking ↗
+              </a>{' '}
+              ·{' '}
+              <a href="/certificates/ph-it-basics.pdf" target="_blank" rel="noopener noreferrer">
+                IT Basics ↗
+              </a>{' '}
+              ·{' '}
+              <a href="/certificates/ph-chatgpt.pdf" target="_blank" rel="noopener noreferrer">
+                ChatGPT ↗
+              </a>
+            </li>
           </ul>
         </section>
 
