@@ -81,6 +81,19 @@ export default function NewspaperMode({ onSwitchTo2D, onSwitchTo3D }) {
                 <b>Chứng chỉ:</b> MOS (Word/Excel/PPT) · Google Cloud
               </li>
             </ul>
+            <blockquote
+              style={{
+                marginTop: '12px',
+                paddingTop: '10px',
+                borderTop: '1px solid #d6d0c4',
+                fontFamily: 'Georgia, "Times New Roman", serif',
+                fontStyle: 'italic',
+                fontSize: '13.5px',
+                color: '#292524',
+              }}
+            >
+              &ldquo;Simplicity is prerequisite for reliability.&rdquo; — Edsger W. Dijkstra
+            </blockquote>
           </aside>
         </section>
 

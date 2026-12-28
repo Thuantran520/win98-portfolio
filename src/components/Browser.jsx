@@ -844,6 +844,9 @@ export default function Browser() {
 
                     <blockquote className="news-quote">
                       &ldquo;Code để giải quyết việc thật — tự động hóa mọi thứ có thể và không ngừng học hỏi cùng AI.&rdquo;
+                      <div style={{ marginTop: '4px', fontSize: '11px', color: '#57534e' }}>
+                        &ldquo;Simplicity is prerequisite for reliability.&rdquo; — Edsger W. Dijkstra
+                      </div>
                     </blockquote>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
