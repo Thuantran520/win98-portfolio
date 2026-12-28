@@ -433,22 +433,22 @@ export default function CertificatesApp() {
           }}
         >
           {activeCert ? (
-            <div
-              style={{
-                width: '100%',
-                maxWidth: '680px',
-                height: activeCert.verifyUrl?.endsWith('.pdf') ? '100%' : 'auto',
-                display: 'flex',
-                flexDirection: 'column',
-                background: '#faf6ec',
-                color: '#1b1712',
-                border: '4px double #7c5c22',
-                outline: '2px solid #c5a059',
-                padding: '16px 20px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.55)',
-                textAlign: 'left',
-              }}
-            >
+              <div
+                style={{
+                  width: '100%',
+                  maxWidth: '720px',
+                  height: activeCert.verifyUrl?.endsWith('.pdf') ? '100%' : 'auto',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  background: '#faf6ec',
+                  color: '#1b1712',
+                  border: '4px double #7c5c22',
+                  outline: '2px solid #c5a059',
+                  padding: '22px 26px',
+                  boxShadow: '0 8px 24px rgba(0,0,0,0.55)',
+                  textAlign: 'left',
+                }}
+              >
               {activeCert.image && (
                 <img
                   src={activeCert.image}
@@ -464,19 +464,19 @@ export default function CertificatesApp() {
                 />
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <img
                     src="/icons/certificate.png"
                     alt=""
-                    width="32"
-                    height="32"
+                    width="38"
+                    height="38"
                     style={{ imageRendering: 'pixelated', flexShrink: 0 }}
                   />
                   <div>
                     <div
                       style={{
-                        fontSize: '10px',
+                        fontSize: '11px',
                         letterSpacing: '1.8px',
                         textTransform: 'uppercase',
                         color: '#7c5c22',
@@ -487,16 +487,16 @@ export default function CertificatesApp() {
                     </div>
                     <h3
                       style={{
-                        margin: '2px 0 3px',
+                        margin: '3px 0 4px',
                         fontFamily: "'Playfair Display', Georgia, serif",
-                        fontSize: '18px',
+                        fontSize: '21px',
                         fontWeight: 700,
                         color: '#111',
                       }}
                     >
                       {activeCert.title}
                     </h3>
-                    <div style={{ fontSize: '12px', color: '#444' }}>
+                    <div style={{ fontSize: '13.5px', color: '#444' }}>
                       Cấp cho <b>Trần Phan Minh Thuận</b> · {activeCert.issuer}
                     </div>
                   </div>
@@ -508,8 +508,8 @@ export default function CertificatesApp() {
                     onClick={() => window.open(activeCert.verifyUrl, '_blank', 'noopener,noreferrer')}
                     style={{
                       minWidth: 'auto',
-                      padding: '4px 12px',
-                      fontSize: '11.5px',
+                      padding: '6px 14px',
+                      fontSize: '12.5px',
                       fontWeight: 'bold',
                       cursor: 'pointer',
                     }}
@@ -520,7 +520,7 @@ export default function CertificatesApp() {
               </div>
 
               {activeCert.summary && (
-                <p style={{ fontSize: '12px', lineHeight: 1.45, color: '#2b251c', margin: '8px 0' }}>
+                <p style={{ fontSize: '13.5px', lineHeight: 1.5, color: '#2b251c', margin: '10px 0' }}>
                   {activeCert.summary}
                 </p>
               )}
@@ -532,22 +532,22 @@ export default function CertificatesApp() {
                   alignItems: 'center',
                   gap: '8px',
                   flexWrap: 'wrap',
-                  paddingTop: '6px',
-                  marginBottom: activeCert.verifyUrl?.endsWith('.pdf') ? '8px' : '0',
+                  paddingTop: '8px',
+                  marginBottom: activeCert.verifyUrl?.endsWith('.pdf') ? '10px' : '0',
                   borderTop: '1px solid #d7c7a0',
                 }}
               >
-                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '11px', color: '#555' }}>
+                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '12px', color: '#555' }}>
                   ID: <b>{activeCert.credentialId}</b>
                 </span>
                 {activeCert.skills?.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
                     {activeCert.skills.map((s) => (
                       <span
                         key={s}
                         style={{
-                          fontSize: '10.5px',
-                          padding: '1px 6px',
+                          fontSize: '11.5px',
+                          padding: '2px 8px',
                           border: '1px solid #9c7d3c',
                           background: '#f3ead3',
                           fontWeight: 'bold',

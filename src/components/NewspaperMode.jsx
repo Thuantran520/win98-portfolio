@@ -12,6 +12,26 @@ export default function NewspaperMode({ onSwitchTo2D, onSwitchTo3D }) {
             <a href="#np-certs">Chứng chỉ</a>
           </nav>
           <div className="np-switchers">
+            <a
+              href="/CV_TranPhanMinhThuan.pdf"
+              download="CV_TranPhanMinhThuan.pdf"
+              className="np-btn outline"
+              style={{
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                border: '1px solid #1c1917',
+                fontFamily: '"IBM Plex Mono", Consolas, monospace',
+                fontSize: '11px',
+                fontWeight: 700,
+                padding: '6px 11px',
+                borderRadius: '3px',
+                color: '#1c1917',
+                background: '#ffffff',
+              }}
+            >
+              [ ⬇ TẢI CV PDF ]
+            </a>
             <button type="button" className="np-btn outline" onClick={onSwitchTo2D}>
               [ WIN98 2D ]
             </button>

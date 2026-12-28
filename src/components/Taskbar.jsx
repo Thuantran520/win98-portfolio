@@ -62,6 +62,10 @@ export default function Taskbar({
                 <img src="/icons/certificate.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
                 Chứng chỉ (Certificates)
               </button>
+              <button type="button" className="menu-item" onClick={() => handleOpenApp('cv')}>
+                <img src="/icons/certificate.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
+                Tải CV (PDF)
+              </button>
               <button type="button" className="menu-item" onClick={() => handleOpenApp('contact')}>
                 <img src="/icons/mail.png" alt="" width="16" height="16" style={{ marginRight: 6, verticalAlign: 'middle', imageRendering: 'pixelated' }} />
                 Liên hệ (Outlook 98)

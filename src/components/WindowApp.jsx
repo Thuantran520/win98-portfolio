@@ -11,12 +11,14 @@ const SpaceShooterGame = lazy(() => import('./SpaceShooterGame'));
 const ChessGame = lazy(() => import('./ChessGame'));
 const ContactApp = lazy(() => import('./ContactApp'));
 const CertificatesApp = lazy(() => import('./CertificatesApp'));
+const CvApp = lazy(() => import('./CvApp'));
 
 const DEFAULT_SIZES = {
   terminal: { x: 115, y: 38, width: 520, height: 340 },
   browser: { x: 130, y: 32, width: 660, height: 460 },
   projects: { x: 150, y: 52, width: 560, height: 400 },
   certificates: { x: 135, y: 36, width: 610, height: 420 },
+  cv: { x: 120, y: 24, width: 680, height: 490 },
   contact: { x: 145, y: 42, width: 540, height: 390 },
   minesweeper: { x: 170, y: 40, width: 420, height: 420 },
   wordle: { x: 175, y: 34, width: 410, height: 470 },
@@ -208,6 +210,8 @@ export default function WindowApp({
             )}
 
             {appData.id === 'certificates' && <CertificatesApp />}
+
+            {appData.id === 'cv' && <CvApp />}
 
             {appData.id === 'contact' && <ContactApp />}
 
