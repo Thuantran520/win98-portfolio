@@ -386,16 +386,20 @@ export default function CertificatesApp() {
                   onClick={() => setSelectedId(cert.id)}
                   style={{
                     minWidth: 'auto',
+                    minHeight: 'auto',
+                    height: 'auto',
                     width: '100%',
+                    flexShrink: 0,
                     textAlign: 'left',
-                    padding: '5px 6px',
+                    padding: '6px 7px',
+                    lineHeight: 1.25,
                     boxShadow: 'none',
                     border: isSelected ? '1px dotted #fff' : '1px solid transparent',
                     background: isSelected ? '#000080' : 'transparent',
                     color: isSelected ? '#fff' : '#000',
                     cursor: 'pointer',
                     display: 'flex',
-                    alignItems: 'flex-start',
+                    alignItems: 'center',
                     gap: '6px',
                   }}
                 >
@@ -404,9 +408,9 @@ export default function CertificatesApp() {
                     alt=""
                     width="18"
                     height="18"
-                    style={{ flexShrink: 0, marginTop: '1px', imageRendering: 'pixelated' }}
+                    style={{ flexShrink: 0, imageRendering: 'pixelated' }}
                   />
-                  <div style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0, flexGrow: 1 }}>
                     <div
                       style={{
                         fontWeight: 'bold',
@@ -418,7 +422,15 @@ export default function CertificatesApp() {
                     >
                       {cert.title}
                     </div>
-                    <div style={{ fontSize: '10px', opacity: isSelected ? 0.85 : 0.65 }}>
+                    <div
+                      style={{
+                        fontSize: '10px',
+                        opacity: isSelected ? 0.85 : 0.65,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
                       {cert.issuer} · {cert.date}
                     </div>
                   </div>
