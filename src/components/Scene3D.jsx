@@ -2053,7 +2053,7 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwi
           <div className="loader-hero">
             <div className="loader-hero-left">
               <img
-                src="/icons/computer.png"
+                src="/icons/ms_dos.png"
                 alt=""
                 width="30"
                 height="30"
