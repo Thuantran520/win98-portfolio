@@ -437,7 +437,7 @@ export default function CertificatesApp() {
                 style={{
                   width: '100%',
                   maxWidth: '720px',
-                  height: activeCert.verifyUrl?.endsWith('.pdf') ? '100%' : 'auto',
+                  flexShrink: 0,
                   display: 'flex',
                   flexDirection: 'column',
                   background: '#faf6ec',
@@ -575,8 +575,7 @@ export default function CertificatesApp() {
                   src={`${activeCert.verifyUrl}#toolbar=0&navpanes=0`}
                   style={{
                     width: '100%',
-                    flexGrow: 1,
-                    minHeight: '250px',
+                    height: '320px',
                     border: '2px inset #b89b5e',
                     background: '#fff',
                   }}
