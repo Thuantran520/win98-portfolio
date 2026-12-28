@@ -422,129 +422,133 @@ export default function CertificatesApp() {
           style={{
             flexGrow: 1,
             minWidth: 0,
-            background: '#2c2c2c',
+            background: '#e5e7eb',
             border: '2px inset #808080',
-            padding: '12px',
+            padding: '10px',
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            justifyContent: 'center',
+            justifyContent: activeCert?.verifyUrl?.endsWith('.pdf') ? 'flex-start' : 'center',
           }}
         >
           {activeCert ? (
             <div
               style={{
                 width: '100%',
-                maxWidth: '460px',
-                background: '#faf6ec',
-                color: '#1b1712',
-                border: '4px double #7c5c22',
-                outline: '2px solid #c5a059',
-                padding: '16px 18px',
-                boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
-                textAlign: 'center',
+                maxWidth: '680px',
+                height: activeCert.verifyUrl?.endsWith('.pdf') ? '100%' : 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                background: '#ffffff',
+                color: '#111111',
+                border: '2px solid #1e293b',
+                padding: '16px 20px',
+                boxShadow: '0 2px 10px rgba(0,0,0,0.12)',
+                textAlign: 'left',
               }}
             >
-              {activeCert.image ? (
+              {activeCert.image && (
                 <img
                   src={activeCert.image}
                   alt={activeCert.title}
                   style={{
                     width: '100%',
-                    maxHeight: '220px',
+                    maxHeight: '240px',
                     objectFit: 'contain',
-                    border: '1px solid #b89b5e',
-                    marginBottom: '10px',
+                    border: '1px solid #cbd5e1',
+                    marginBottom: '12px',
                     background: '#fff',
                   }}
                 />
-              ) : (
-                <div style={{ marginBottom: '6px' }}>
-                  <img
-                    src="/icons/certificate.png"
-                    alt=""
-                    width="34"
-                    height="34"
-                    style={{ imageRendering: 'pixelated' }}
-                  />
-                </div>
               )}
 
-              <div
-                style={{
-                  fontSize: '10px',
-                  letterSpacing: '2px',
-                  textTransform: 'uppercase',
-                  color: '#7c5c22',
-                  fontWeight: 'bold',
-                }}
-              >
-                CERTIFICATE OF ACHIEVEMENT
-              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
+                <div>
+                  <div
+                    style={{
+                      fontSize: '10.5px',
+                      letterSpacing: '1.2px',
+                      textTransform: 'uppercase',
+                      color: '#1d4ed8',
+                      fontWeight: 'bold',
+                    }}
+                  >
+                    {activeCert.category} · {activeCert.date}
+                  </div>
+                  <h3
+                    style={{
+                      margin: '3px 0 4px',
+                      fontFamily: 'Arial, "Segoe UI", sans-serif',
+                      fontSize: '18px',
+                      fontWeight: 700,
+                      color: '#000',
+                    }}
+                  >
+                    {activeCert.title}
+                  </h3>
+                  <div style={{ fontSize: '12.5px', color: '#333', marginBottom: '6px' }}>
+                    Cấp cho <b>Trần Phan Minh Thuận</b> · {activeCert.issuer}
+                  </div>
+                </div>
 
-              <h3
-                style={{
-                  margin: '6px 0 4px',
-                  fontFamily: "'Playfair Display', Georgia, serif",
-                  fontSize: '17px',
-                  color: '#111',
-                }}
-              >
-                {activeCert.title}
-              </h3>
-
-              <div style={{ fontSize: '11.5px', color: '#444', marginBottom: '8px' }}>
-                Cấp cho <b>Trần Phan Minh Thuận</b> · {activeCert.issuer} ({activeCert.date})
+                {activeCert.verifyUrl && (
+                  <button
+                    type="button"
+                    onClick={() => window.open(activeCert.verifyUrl, '_blank', 'noopener,noreferrer')}
+                    style={{
+                      minWidth: 'auto',
+                      padding: '5px 12px',
+                      fontSize: '12px',
+                      fontWeight: 'bold',
+                      background: '#000080',
+                      color: '#fff',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {activeCert.verifyUrl.endsWith('.pdf') ? 'Mở PDF gốc ↗' : 'Xem chứng chỉ ↗'}
+                  </button>
+                )}
               </div>
 
               {activeCert.summary && (
-                <p style={{ fontSize: '11.5px', lineHeight: 1.45, color: '#2b251c', margin: '0 0 10px' }}>
+                <p style={{ fontSize: '12.5px', lineHeight: 1.45, color: '#222', margin: '4px 0 8px' }}>
                   {activeCert.summary}
                 </p>
-              )}
-
-              {activeCert.skills?.length > 0 && (
-                <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '4px', marginBottom: '10px' }}>
-                  {activeCert.skills.map((s) => (
-                    <span
-                      key={s}
-                      style={{
-                        fontSize: '10px',
-                        padding: '1px 6px',
-                        border: '1px solid #9c7d3c',
-                        background: '#f3ead3',
-                        fontWeight: 'bold',
-                      }}
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
               )}
 
               <div
                 style={{
                   display: 'flex',
-                  justifyContent: 'center',
+                  justifyContent: 'space-between',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '8px',
                   flexWrap: 'wrap',
-                  paddingTop: '8px',
-                  borderTop: '1px solid #d7c7a0',
+                  paddingTop: '6px',
+                  marginBottom: activeCert.verifyUrl?.endsWith('.pdf') ? '8px' : '0',
+                  borderTop: '1px solid #cbd5e1',
                 }}
               >
-                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '10px', color: '#555' }}>
-                  ID: {activeCert.credentialId}
+                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '11px', color: '#333' }}>
+                  ID: <b>{activeCert.credentialId}</b>
                 </span>
-                {activeCert.verifyUrl && (
-                  <button
-                    type="button"
-                    onClick={() => window.open(activeCert.verifyUrl, '_blank', 'noopener,noreferrer')}
-                    style={{ minWidth: 'auto', padding: '2px 8px', fontSize: '11px', fontWeight: 'bold' }}
-                  >
-                    Xem chứng chỉ ↗
-                  </button>
+                {activeCert.skills?.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                    {activeCert.skills.map((s) => (
+                      <span
+                        key={s}
+                        style={{
+                          fontSize: '10.5px',
+                          padding: '1px 6px',
+                          border: '1px solid #94a3b8',
+                          background: '#f1f5f9',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
                 )}
                 {activeCert.isCustom && (
                   <button
@@ -556,9 +560,23 @@ export default function CertificatesApp() {
                   </button>
                 )}
               </div>
+
+              {activeCert.verifyUrl?.endsWith('.pdf') && (
+                <iframe
+                  title={activeCert.title}
+                  src={`${activeCert.verifyUrl}#toolbar=0&navpanes=0`}
+                  style={{
+                    width: '100%',
+                    flexGrow: 1,
+                    minHeight: '260px',
+                    border: '1px solid #94a3b8',
+                    background: '#f8fafc',
+                  }}
+                />
+              )}
             </div>
           ) : (
-            <div style={{ color: '#ccc' }}>Chọn một chứng chỉ ở danh sách bên trái để xem chi tiết.</div>
+            <div style={{ color: '#333', fontSize: '12.5px' }}>Chọn một chứng chỉ ở danh sách bên trái để xem chi tiết.</div>
           )}
         </div>
       </div>

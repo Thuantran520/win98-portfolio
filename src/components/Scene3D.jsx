@@ -2001,10 +2001,32 @@ const MODEL_MANIFEST = [
 function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwitchToReader }) {
   const { active, progress } = useProgress();
   const [hidden, setHidden] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const autoSwitchedRef = useRef(false);
 
   const loadedCount = loadedModels.size;
   // Wait for ALL 8 3D models to finish mounting so every object is 100% visible when entering!
   const allModelsReady = loadedCount >= MODEL_MANIFEST.length && !active;
+
+  useEffect(() => {
+    if (allModelsReady || hasEntered) return;
+    const id = setInterval(() => {
+      setElapsedSec((s) => s + 1);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [allModelsReady, hasEntered]);
+
+  // If network is too slow (> 12s while still loading 3D), auto-switch to fast Newspaper mode
+  useEffect(() => {
+    if (elapsedSec >= 12 && !allModelsReady && !hasEntered && !autoSwitchedRef.current) {
+      autoSwitchedRef.current = true;
+      if (onSwitchToReader) {
+        onSwitchToReader();
+      } else if (onSwitchTo2D) {
+        onSwitchTo2D();
+      }
+    }
+  }, [elapsedSec, allModelsReady, hasEntered, onSwitchToReader, onSwitchTo2D]);
 
   useEffect(() => {
     if (!hasEntered) return;
@@ -2052,6 +2074,21 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwi
           <div className="progress-indicator segmented">
             <span className="progress-indicator-bar" style={{ width: `${displayPct}%` }} />
           </div>
+
+          {!allModelsReady && elapsedSec >= 4 && (
+            <div
+              style={{
+                marginTop: '10px',
+                padding: '6px 8px',
+                background: '#fffbeb',
+                border: '1px solid #d97706',
+                fontSize: '11px',
+                color: '#78350f',
+              }}
+            >
+              Mạng đang chậm ({elapsedSec}s). Tự động chuyển sang chế độ <b>Bài Báo</b> sau {Math.max(0, 12 - elapsedSec)}s hoặc bấm chọn bên dưới:
+            </div>
+          )}
 
           <div
             style={{
