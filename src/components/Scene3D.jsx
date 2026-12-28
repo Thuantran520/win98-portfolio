@@ -2047,15 +2047,25 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwi
     >
       <div className="window scene-loader-window">
         <div className="title-bar">
-          <div className="title-bar-text">Windows 98 3D — System Boot</div>
+          <div className="title-bar-text">MinhThuan Workstation — Win98 3D Boot</div>
         </div>
-        <div className="window-body" style={{ padding: '14px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '8px' }}>
-            <b style={{ fontSize: '12px' }}>
-              {allModelsReady ? 'Tất cả mô hình 3D đã sẵn sàng!' : 'Đang khởi tạo bàn làm việc 3D...'}
-            </b>
-            <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '11px', fontWeight: 700 }}>
-              {displayPct}%
+        <div className="window-body" style={{ padding: '12px' }}>
+          <div className="loader-hero">
+            <div className="loader-hero-left">
+              <img
+                src="/icons/computer.png"
+                alt=""
+                width="30"
+                height="30"
+                style={{ imageRendering: 'pixelated', flexShrink: 0 }}
+              />
+              <div>
+                <div className="loader-hero-title">MINH THUAN PORTFOLIO</div>
+                <div className="loader-hero-sub">Systems · Rust · Backend · Web 3D</div>
+              </div>
+            </div>
+            <span className={`loader-status-pill ${allModelsReady ? 'ready' : ''}`}>
+              {allModelsReady ? 'READY 100%' : `BOOT ${displayPct}%`}
             </span>
           </div>
 
@@ -2065,13 +2075,13 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwi
               return (
                 <div key={m.key} className="loader-item">
                   <span>{m.label}</span>
-                  <span className={done ? 'ok' : 'wait'}>{done ? '[ OK ]' : '[ ... ]'}</span>
+                  <span className={done ? 'ok' : 'wait'}>{done ? '[OK]' : '[..]'}</span>
                 </div>
               );
             })}
           </div>
 
-          <div className="progress-indicator segmented">
+          <div className="progress-indicator segmented" style={{ height: '18px' }}>
             <span className="progress-indicator-bar" style={{ width: `${displayPct}%` }} />
           </div>
 
@@ -2100,24 +2110,26 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwi
               flexWrap: 'wrap',
             }}
           >
-            {onSwitchTo2D && (
-              <button
-                type="button"
-                onClick={onSwitchTo2D}
-                style={{ fontSize: '11px', padding: '3px 9px' }}
-              >
-                Vào Win98 2D →
-              </button>
-            )}
-            {onSwitchToReader && (
-              <button
-                type="button"
-                onClick={onSwitchToReader}
-                style={{ fontSize: '11px', padding: '3px 9px' }}
-              >
-                Đọc Nhanh (Bài Báo) →
-              </button>
-            )}
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {onSwitchTo2D && (
+                <button
+                  type="button"
+                  onClick={onSwitchTo2D}
+                  style={{ fontSize: '11px', padding: '4px 10px' }}
+                >
+                  Win98 2D
+                </button>
+              )}
+              {onSwitchToReader && (
+                <button
+                  type="button"
+                  onClick={onSwitchToReader}
+                  style={{ fontSize: '11px', padding: '4px 10px' }}
+                >
+                  Đọc Nhanh (Bài Báo)
+                </button>
+              )}
+            </div>
 
             <button
               type="button"
@@ -2126,12 +2138,14 @@ function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwi
               style={{
                 fontSize: '12px',
                 fontWeight: 'bold',
-                padding: '4px 18px',
-                minWidth: '108px',
+                padding: '5px 18px',
+                minWidth: '115px',
+                background: allModelsReady ? '#000080' : undefined,
+                color: allModelsReady ? '#ffffff' : undefined,
                 cursor: allModelsReady ? 'pointer' : 'not-allowed',
               }}
             >
-              {allModelsReady ? '▶ START' : 'Đang tải...'}
+              {allModelsReady ? '▶ Vào 3D Desk' : `Đang tải ${displayPct}%`}
             </button>
           </div>
         </div>
