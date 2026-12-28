@@ -220,7 +220,7 @@ export default function WordleGame({ isActive = true }) {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#18181b',
+          background: '#dfdfdf',
           border: '2px inset #808080',
           padding: '8px',
           gap: 'clamp(4px, 1.4cqh, 10px)',
@@ -248,9 +248,13 @@ export default function WordleGame({ isActive = true }) {
                       fontFamily: '"IBM Plex Mono", monospace',
                       fontSize: 'clamp(16px, min(6.8cqh, 8cqw), 40px)',
                       fontWeight: 900,
-                      color: '#fff',
-                      backgroundColor: evalState ? TILE_BG[evalState] : '#27272a',
-                      border: isCurrent && ch ? '2px solid #e4e4e7' : '2px solid #3f3f46',
+                      color: evalState ? '#fff' : '#111',
+                      backgroundColor: evalState ? TILE_BG[evalState] : '#ffffff',
+                      border: evalState
+                        ? '2px outset #808080'
+                        : isCurrent && ch
+                          ? '2px solid #000080'
+                          : '2px inset #808080',
                     }}
                   >
                     {ch}
@@ -261,14 +265,14 @@ export default function WordleGame({ isActive = true }) {
           );
         })}
 
-        {message && <div style={{ color: '#facc15', fontSize: '12px', marginTop: '2px' }}>{message}</div>}
+        {message && <div style={{ color: '#92400e', fontWeight: 'bold', fontSize: '12px', marginTop: '2px' }}>{message}</div>}
         {status === 'won' && (
-          <div style={{ color: '#4ade80', fontSize: '13px', fontWeight: 'bold', marginTop: '2px' }}>
+          <div style={{ color: '#15803d', fontSize: '13px', fontWeight: 'bold', marginTop: '2px' }}>
             CHÍNH XÁC! Từ bí mật là {targetObj.word} — Nhấn Enter để chơi tiếp
           </div>
         )}
         {status === 'lost' && (
-          <div style={{ color: '#f87171', fontSize: '13px', fontWeight: 'bold', marginTop: '2px' }}>
+          <div style={{ color: '#b91c1c', fontSize: '13px', fontWeight: 'bold', marginTop: '2px' }}>
             HẾT LƯỢT! Đáp án là {targetObj.word} — Nhấn Enter để thử từ mới
           </div>
         )}

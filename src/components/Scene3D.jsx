@@ -1995,7 +1995,6 @@ const MODEL_MANIFEST = [
   { key: 'case', label: 'PSX PC Tower Case' },
   { key: 'plant', label: 'Ficus Elastica Tineke' },
   { key: 'streetlight', label: 'Steampunk Street Light' },
-  { key: 'painting', label: 'Framed Wall Painting' },
 ];
 
 function LoadingOverlay({ loadedModels, hasEntered, onStart, onSwitchTo2D, onSwitchToReader }) {
@@ -2513,14 +2512,6 @@ export default function Scene3D({ onSwitchTo2D, onSwitchToReader }) {
           />
         </Suspense>
 
-        <Suspense fallback={null}>
-          <FramedPaintingModel
-            config={config}
-            onFocusPainting={() => trigger3dFocus('painting')}
-            onLoaded={markModelLoaded}
-          />
-        </Suspense>
-
         {/* Bake soft floor contact shadow ONLY after all GLB models have mounted (constant props = never re-bakes on Day/Night!) */}
         {loadedModels.size >= MODEL_MANIFEST.length && (
           <ContactShadows
@@ -2547,4 +2538,3 @@ useGLTF.preload('/models/zennetz_90s_notebook.glb');
 useGLTF.preload('/models/psx_computer_case.glb');
 useGLTF.preload('/models/ficus_elastica.glb?v=2');
 useGLTF.preload('/models/steampunk_street_light.glb');
-useGLTF.preload('/models/framed_painting.glb');

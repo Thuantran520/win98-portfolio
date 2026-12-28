@@ -223,13 +223,15 @@ export default function MinesweeperGame() {
       >
         <div
           style={{
-            background: '#000',
-            color: '#ef4444',
+            background: '#0a0000',
+            color: '#ff1e1e',
+            border: '2px inset #808080',
             fontFamily: '"IBM Plex Mono", monospace',
-            fontSize: '18px',
+            fontSize: '19px',
             fontWeight: 700,
-            padding: '2px 8px',
+            padding: '1px 7px',
             letterSpacing: '2px',
+            lineHeight: 1.15,
           }}
         >
           {String(minesRemaining).padStart(3, '0')}
@@ -238,21 +240,54 @@ export default function MinesweeperGame() {
         <button
           type="button"
           onClick={() => resetGame()}
-          style={{ minWidth: '46px', fontWeight: 'bold', fontFamily: 'monospace', fontSize: '13px' }}
+          style={{
+            minWidth: '32px',
+            width: '32px',
+            height: '32px',
+            padding: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
           title="Chơi lại"
         >
-          {faceLabel}
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-label={faceLabel}>
+            <circle cx="10" cy="10" r="8.5" fill="#facc15" stroke="#000" strokeWidth="1.2" />
+            {status === 'lost' ? (
+              <>
+                <path d="M6.2 6.5 L8.2 8.5 M8.2 6.5 L6.2 8.5" stroke="#000" strokeWidth="1.3" />
+                <path d="M11.8 6.5 L13.8 8.5 M13.8 6.5 L11.8 8.5" stroke="#000" strokeWidth="1.3" />
+                <path d="M6.5 14 Q10 11.2 13.5 14" fill="none" stroke="#000" strokeWidth="1.3" />
+              </>
+            ) : status === 'won' ? (
+              <>
+                <rect x="5" y="6.5" width="4.2" height="2.6" fill="#000" />
+                <rect x="10.8" y="6.5" width="4.2" height="2.6" fill="#000" />
+                <line x1="9.2" y1="7.4" x2="10.8" y2="7.4" stroke="#000" strokeWidth="1.2" />
+                <path d="M6.5 12.2 Q10 15.2 13.5 12.2" fill="none" stroke="#000" strokeWidth="1.3" />
+              </>
+            ) : (
+              <>
+                <circle cx="7.2" cy="7.8" r="1.15" fill="#000" />
+                <circle cx="12.8" cy="7.8" r="1.15" fill="#000" />
+                <path d="M6.5 12.2 Q10 15.2 13.5 12.2" fill="none" stroke="#000" strokeWidth="1.3" />
+              </>
+            )}
+          </svg>
         </button>
 
         <div
           style={{
-            background: '#000',
-            color: '#ef4444',
+            background: '#0a0000',
+            color: '#ff1e1e',
+            border: '2px inset #808080',
             fontFamily: '"IBM Plex Mono", monospace',
-            fontSize: '18px',
+            fontSize: '19px',
             fontWeight: 700,
-            padding: '2px 8px',
+            padding: '1px 7px',
             letterSpacing: '2px',
+            lineHeight: 1.15,
           }}
         >
           {String(seconds).padStart(3, '0')}
