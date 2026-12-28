@@ -154,6 +154,17 @@ export default function CertificatesApp() {
   const [category, setCategory] = useState('Tất cả');
   const [query, setQuery] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleCopyId = async (code) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedId(code);
+      setTimeout(() => setCopiedId((prev) => (prev === code ? null : prev)), 1800);
+    } catch {
+      // Fallback if clipboard API is unavailable
+    }
+  };
 
   // Add form state
   const [formTitle, setFormTitle] = useState('');
@@ -537,9 +548,23 @@ export default function CertificatesApp() {
                   borderTop: '1px solid #d7c7a0',
                 }}
               >
-                <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '12px', color: '#555' }}>
-                  ID: <b>{activeCert.credentialId}</b>
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: '"IBM Plex Mono", monospace', fontSize: '12px', color: '#555', userSelect: 'text', WebkitUserSelect: 'text' }}>
+                    ID: <b>{activeCert.credentialId}</b>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyId(activeCert.credentialId)}
+                    style={{
+                      minWidth: 'auto',
+                      padding: '2px 8px',
+                      fontSize: '11px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {copiedId === activeCert.credentialId ? '✓ Đã copy' : 'Copy mã'}
+                  </button>
+                </div>
                 {activeCert.skills?.length > 0 && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
                     {activeCert.skills.map((s) => (
