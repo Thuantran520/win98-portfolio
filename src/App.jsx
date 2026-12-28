@@ -1,28 +1,70 @@
-import { useState } from 'react';
+import { Component, useState } from 'react';
 import Scene3D from './components/Scene3D';
 import Desktop from './components/Desktop';
 import NewspaperMode from './components/NewspaperMode';
 import './App.css';
 
+function canCreateWebGL() {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(
+      window.WebGLRenderingContext &&
+      (canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+class Scene3DErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onWebGLFail?.();
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
 function App() {
-  const [viewMode, setViewMode] = useState('3d'); // '3d' | '2d' | 'reader'
+  const [webglAvailable, setWebglAvailable] = useState(() => canCreateWebGL());
+  const [viewMode, setViewMode] = useState(() => (canCreateWebGL() ? '3d' : 'reader')); // '3d' | '2d' | 'reader'
+
+  const handleWebGLFail = () => {
+    setWebglAvailable(false);
+    setViewMode((prev) => (prev === '3d' ? 'reader' : prev));
+  };
 
   return (
     <div style={{ width: '100%', height: '100dvh', position: 'relative', overflow: 'hidden' }}>
-      {/* Keep Scene3D permanently mounted so toggling modes never unmounts WebGL/<Html> */}
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          visibility: viewMode !== '3d' ? 'hidden' : 'visible',
-          pointerEvents: viewMode !== '3d' ? 'none' : 'auto',
-        }}
-      >
-        <Scene3D
-          onSwitchTo2D={() => setViewMode('2d')}
-          onSwitchToReader={() => setViewMode('reader')}
-        />
-      </div>
+      {/* Mount Scene3D only when WebGL is available, wrapped in ErrorBoundary so WebGL errors never white-screen */}
+      {webglAvailable && (
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            visibility: viewMode !== '3d' ? 'hidden' : 'visible',
+            pointerEvents: viewMode !== '3d' ? 'none' : 'auto',
+          }}
+        >
+          <Scene3DErrorBoundary onWebGLFail={handleWebGLFail}>
+            <Scene3D
+              onSwitchTo2D={() => setViewMode('2d')}
+              onSwitchToReader={() => setViewMode('reader')}
+            />
+          </Scene3DErrorBoundary>
+        </div>
+      )}
 
       {/* Fullscreen 2D Win98 overlay */}
       {viewMode === '2d' && (
@@ -36,7 +78,7 @@ function App() {
             overflow: 'hidden',
           }}
         >
-          <Desktop isFullscreen2D onPowerOff={() => setViewMode('3d')} />
+          <Desktop isFullscreen2D onPowerOff={() => setViewMode(webglAvailable ? '3d' : 'reader')} />
           <div
             style={{
               position: 'fixed',
@@ -65,24 +107,26 @@ function App() {
             >
               [ BÀI BÁO ]
             </button>
-            <button
-              type="button"
-              className="back-to-3d-floating-btn"
-              onClick={() => setViewMode('3d')}
-              style={{
-                background: '#0a0a0a',
-                color: '#f4f4f5',
-                fontFamily: '"IBM Plex Mono", monospace',
-                fontSize: '11px',
-                fontWeight: 700,
-                padding: '5px 10px',
-                border: '1px solid rgba(255,255,255,0.28)',
-                cursor: 'pointer',
-                boxShadow: 'none',
-              }}
-            >
-              [ ← 3D DESK ]
-            </button>
+            {webglAvailable && (
+              <button
+                type="button"
+                className="back-to-3d-floating-btn"
+                onClick={() => setViewMode('3d')}
+                style={{
+                  background: '#0a0a0a',
+                  color: '#f4f4f5',
+                  fontFamily: '"IBM Plex Mono", monospace',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  padding: '5px 10px',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                  cursor: 'pointer',
+                  boxShadow: 'none',
+                }}
+              >
+                [ ← 3D DESK ]
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -91,7 +135,10 @@ function App() {
       {viewMode === 'reader' && (
         <NewspaperMode
           onSwitchTo2D={() => setViewMode('2d')}
-          onSwitchTo3D={() => setViewMode('3d')}
+          onSwitchTo3D={() => {
+            if (webglAvailable) setViewMode('3d');
+            else setViewMode('2d');
+          }}
         />
       )}
     </div>
